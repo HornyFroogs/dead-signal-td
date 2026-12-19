@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111a15">
+<title>DEAD SIGNAL — Zombie Tower Defense</title>
+<style>
+:root{color-scheme:dark;--bg:#101713;--panel:#19241d;--line:#34463a;--muted:#8c9d88;--ink:#e1e5c9;--green:#b2cb77;--gold:#e9bf70;--red:#e66f64}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#26382a 0,#111a15 40%,#0c120f 85%);color:var(--ink);font-family:"Courier New",Consolas,monospace;min-height:100dvh}
+button{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit;border:1px solid var(--line);background:#223129;box-shadow:inset 0 -3px #0003;transition:background .12s,border-color .12s}
+button:hover:not(:disabled),button:focus-visible{background:#34493a;border-color:var(--green);outline:none}
+button:disabled{opacity:.48;cursor:not-allowed}
+button:focus-visible,canvas:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.shell{max-width:1120px;padding:24px 22px 28px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 17px}
+.identity{display:flex;align-items:center;gap:13px}
+.mark{width:44px;height:44px;border:2px solid #6b865c;background:#293b25;display:grid;place-items:center;box-shadow:4px 4px #0b100d}
+.mark canvas{width:36px;height:36px;image-rendering:pixelated}
+h1{font-size:clamp(25px,4vw,39px);letter-spacing:-2px;line-height:.9;margin:0;color:#d8e4a7;text-shadow:3px 3px #111a12}
+.sub{font-size:10px;text-transform:uppercase;color:#a8b49b;letter-spacing:2px;margin-top:7px}
+.sound{padding:10px 12px;font-size:12px;white-space:nowrap}
+.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:10px}
+.stat{background:#1c2921;border:1px solid var(--line);padding:12px 15px;display:flex;align-items:center;gap:11px;box-shadow:inset 0 1px #ffffff09}
+.stat-icon{display:grid;place-items:center;width:34px;height:34px;background:#111b15;border:1px solid #34483a;font-size:20px}
+.stat small{display:block;font-size:10px;letter-spacing:1.4px;color:var(--muted);font-weight:bold;margin-bottom:4px}
+.stat strong{font-size:23px;line-height:1;font-weight:900}
+.gold{color:var(--gold)}.red{color:var(--red)}.green{color:var(--green)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 244px;gap:12px;align-items:stretch}
+.battle{border:1px solid #455843;background:#111a15;min-width:0;padding:7px;box-shadow:0 5px 0 #090e0b}
+.mapbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 4px 8px;font-size:10px;font-weight:bold;letter-spacing:1px;color:var(--muted)}
+.mapbar strong{color:#bfcbb1}
+.mapwrap{position:relative;background:#19281d;line-height:0;overflow:hidden;border:1px solid #51634b}
+#map{display:block;width:100%;height:auto;aspect-ratio:3/2;image-rendering:pixelated;touch-action:manipulation;cursor:crosshair}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#0c130dcc;line-height:1.3;text-align:center;padding:18px}
+.overlay[hidden]{display:none}
+.overlay-inner{max-width:360px;border:2px solid #647e48;background:#18231a;padding:24px 20px;box-shadow:6px 6px #090f0a}
+.overlay h2{margin:0 0 8px;color:var(--green);font-size:clamp(22px,5vw,34px);letter-spacing:-1px}
+.overlay p{font-size:13px;color:var(--muted);margin:0 0 16px}
+.overlay button{padding:11px 18px;border-color:#769052;background:#a3bf68;color:#15200f;font-weight:bold}
+.side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.panel{border:1px solid var(--line);background:var(--panel);padding:13px;min-width:0}
+.panel h2,.arsenal h2{font-size:11px;color:var(--muted);margin:0 0 13px;letter-spacing:1.4px;text-transform:uppercase}
+.wave-top{display:flex;align-items:end;justify-content:space-between;gap:6px;margin-bottom:9px}
+.wave-top b{font-size:20px}.wave-top span{font-size:11px;color:var(--muted)}
+.meter{height:9px;background:#0c1510;border:1px solid #3c4e3c;padding:1px}
+#progress{height:100%;width:0;background:repeating-linear-gradient(90deg,#9cb65b 0,#9cb65b 8px,#78944c 8px,#78944c 10px);transition:width .18s}
+#nextInfo{font-size:11px;color:#aeb9a4;line-height:1.5;margin:10px 0 0}
+.enemy-list{display:grid;gap:6px;margin-top:11px}
+.enemy{display:flex;align-items:center;gap:8px;font-size:11px;color:#bdc5af}
+.enemy canvas{width:27px;height:27px;image-rendering:pixelated;background:#142019;border:1px solid #354838}
+.enemy em{font-style:normal;margin-left:auto;color:#8b9c84;font-size:10px}
+.inspect{flex:1}
+#selectionTitle{font-size:14px;color:var(--green);font-weight:bold;margin:0 0 8px}
+#selectionInfo{color:#aebca8;font-size:11px;line-height:1.5;white-space:pre-line;min-height:48px}
+.inspect-actions{display:grid;gap:6px;margin-top:9px}
+.inspect-actions button{padding:9px;font-size:11px;font-weight:bold}
+#upgrade{border-color:#789451;color:var(--green)}#sell{border-color:#75534c;color:#eb9280}
+.arsenal{margin-top:12px;background:#141f19;border:1px solid var(--line);padding:12px}
+.arsenal h2{margin:0 0 9px}
+.tower-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.tower{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:10px;min-width:0;text-align:left;padding:9px;background:#1d2b22;border-color:#3e503f}
+.tower.active{border:2px solid #a9c678;padding:8px;background:#2b3c27;box-shadow:inset 0 -3px #111a13}
+.tower canvas{width:52px;height:52px;image-rendering:pixelated;background:#142017;border:1px solid #465c43}
+.tower b{font-size:13px;display:block;line-height:1.2}
+.tower small{display:block;font-size:10px;color:#a0ae99;margin-top:4px;line-height:1.3}
+.tower .price{color:var(--gold);font-size:12px;font-weight:bold;margin-top:4px}
+.controls{display:flex;align-items:center;gap:9px;margin-top:12px;flex-wrap:wrap}
+.controls button{padding:11px 16px;font-weight:bold;font-size:13px;min-height:43px}
+#start{background:#abc675;color:#172214;border-color:#d4e5a5;box-shadow:inset 0 -4px #758f4a;min-width:176px}
+#start:hover:not(:disabled){background:#c8dd91}
+#pause{min-width:96px}
+#status{flex:1;min-width:160px;font-size:11px;color:#aab8a4;text-align:right;line-height:1.4}
+footer{display:flex;justify-content:space-between;gap:8px;color:#677a6b;margin-top:13px;font-size:10px;line-height:1.5}
+@media(max-width:850px){.layout{grid-template-columns:minmax(0,1fr)}.side{display:grid;grid-template-columns:1fr 1fr}.inspect{min-width:0}.enemy-list{grid-template-columns:1fr}.shell{padding:16px 12px 22px}}
+@media(max-width:520px){header{margin-bottom:12px}.mark{width:36px;height:36px}.mark canvas{width:28px;height:28px}.identity{gap:9px}.sub{font-size:8px;letter-spacing:1px}.sound{padding:8px;font-size:10px}.hud{gap:5px}.stat{padding:9px 7px;gap:5px}.stat-icon{width:23px;height:25px;font-size:14px}.stat strong{font-size:18px}.stat small{font-size:8px;letter-spacing:.5px}.side{gap:7px}.panel{padding:10px}.panel h2{font-size:10px;letter-spacing:.5px}.tower-grid{gap:5px}.tower{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:7px}.tower.active{padding:6px}.tower canvas{width:42px;height:42px}.tower b{font-size:11px}.tower small{font-size:9px}.tower .price{font-size:11px}.controls{gap:5px}.controls button{padding:10px 8px;font-size:11px;flex:1}#start{min-width:120px}#pause{min-width:70px}#status{flex:1 0 100%;text-align:left}footer{font-size:9px}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header>
+  <div class="identity"><div class="mark"><canvas id="logo" width="32" height="32" aria-hidden="true"></canvas></div><div><h1>DEAD SIGNAL</h1><div class="sub">Zombie Tower Defense • Malam terakhir</div></div></div>
+  <button id="sound" class="sound" aria-pressed="true" title="Matikan atau nyalakan suara">♫ SUARA ON</button>
+</header>
+<div class="hud" aria-label="Status permainan">
+  <div class="stat"><div class="stat-icon gold">●</div><div><small>KOIN</small><strong id="coins" class="gold">150</strong></div></div>
+  <div class="stat"><div class="stat-icon red">♥</div><div><small>NYAWA MARKAS</small><strong id="lives" class="red">20</strong></div></div>
+  <div class="stat"><div class="stat-icon green">▥</div><div><small>WAVE</small><strong id="wave" class="green">0/10</strong></div></div>
+</div>
+<div class="layout">
+  <section class="battle" aria-label="Peta pertempuran">
+    <div class="mapbar"><span>◀ <strong>GERBANG</strong></span><span>SEKTOR 01 / 12×8</span><span><strong>MARKAS</strong> ➜</span></div>
+    <div class="mapwrap">
+      <canvas id="map" width="384" height="256" tabindex="0" aria-label="Grid 12 kali 8. Klik atau sentuh tile rumput untuk memasang tower. Gunakan tombol panah dan Enter untuk keyboard."></canvas>
+      <div id="overlay" class="overlay" hidden><div class="overlay-inner"><h2 id="overlayTitle"></h2><p id="overlayText"></p><button id="overlayAction">MAIN LAGI</button></div></div>
+    </div>
+  </section>
+  <aside class="side">
+    <section class="panel">
+      <h2>Serangan zombie</h2>
+      <div class="wave-top"><b id="waveState">SIAP</b><span id="remaining">Wave 1</span></div>
+      <div class="meter"><div id="progress"></div></div>
+      <p id="nextInfo">Pilih tower dan pertahankan markas sebelum gelombang zombie tiba.</p>
+      <div class="enemy-list">
+        <div class="enemy"><canvas width="24" height="24" data-enemy="normal"></canvas>Biasa <em>Seimbang</em></div>
+        <div class="enemy"><canvas width="24" height="24" data-enemy="fast"></canvas>Cepat <em>Gesit</em></div>
+        <div class="enemy"><canvas width="24" height="24" data-enemy="tank"></canvas>Tank <em>Tangguh</em></div>
+      </div>
+    </section>
+    <section class="panel inspect">
+      <h2>Inspeksi tower</h2><div id="selectionTitle">Penembak Pistol</div>
+      <div id="selectionInfo">Pilih tile kosong di rumput untuk membangun tower. Klik tower yang sudah terpasang untuk upgrade atau jual.</div>
+      <div class="inspect-actions"><button id="upgrade" hidden></button><button id="sell" hidden></button></div>
+    </section>
+  </aside>
+</div>
+<section class="arsenal">
+  <h2>Bangun pertahanan</h2>
+  <div class="tower-grid" id="towerButtons">
+    <button class="tower" data-tower="pistol" aria-pressed="true"><canvas width="32" height="32"></canvas><div><b>1. Penembak Pistol</b><small>Cepat • target tunggal</small><div class="price">● 50</div></div></button>
+    <button class="tower" data-tower="sniper" aria-pressed="false"><canvas width="32" height="32"></canvas><div><b>2. Sniper</b><small>Jarak jauh • damage besar</small><div class="price">● 110</div></div></button>
+    <button class="tower" data-tower="fire" aria-pressed="false"><canvas width="32" height="32"></canvas><div><b>3. Perangkap Api</b><small>Jarak dekat • damage area</small><div class="price">● 80</div></div></button>
+  </div>
+</section>
+<div class="controls">
+  <button id="start">▶ MULAI WAVE 1</button><button id="pause">Ⅱ PAUSE</button><button id="restart">↻ RESTART</button><div id="status" role="status">Pilih tower, lalu klik atau tap rumput.</div>
+</div>
+<footer><span>1 / 2 / 3 pilih tower · Spasi mulai / pause · Esc batal</span><span>10 wave · Boss di wave 10</span></footer>
+</main>
+<script>
+'use strict';
+// ===== KONFIGURASI: ubah nilai di sini untuk menyesuaikan balancing =====
+const TILE=32, COLS=12, ROWS=8, W=COLS*TILE, H=ROWS*TILE;
+const TOWERS={
+  pistol:{name:'Penembak Pistol',cost:50,damage:13,rate:.48,range:2.35,color:'#d3d8b0',speed:350},
+  sniper:{name:'Sniper',cost:110,damage:80,rate:1.8,range:4.0,color:'#9ed1d7',speed:640},
+  fire:{name:'Perangkap Api',cost:80,damage:20,rate:.74,range:1.75,aoe:1.35,color:'#ff8950',speed:230}
+};
+const ZOMBIES={
+  normal:{name:'Biasa',hp:60,speed:22,reward:9,skin:'#8eae65',shirt:'#63745b'},
+  fast:{name:'Cepat',hp:38,speed:37,reward:10,skin:'#c1b369',shirt:'#956245'},
+  tank:{name:'Tank',hp:220,speed:14,reward:20,skin:'#759d7b',shirt:'#4e5d70'},
+  boss:{name:'Boss',hp:1600,speed:12,reward:100,skin:'#ba6c69',shirt:'#76434e'}
+};
+const WAVES=[
+  {n:8,f:0,t:0,gap:1.15,hp:1},
+  {n:10,f:4,t:0,gap:1.0,hp:1.14},
+  {n:10,f:5,t:2,gap:.94,hp:1.28},
+  {n:13,f:7,t:3,gap:.87,hp:1.46},
+  {n:14,f:9,t:4,gap:.80,hp:1.82},
+  {n:15,f:11,t:5,gap:.72,hp:2.16},
+  {n:17,f:12,t:7,gap:.66,hp:2.52},
+  {n:19,f:14,t:8,gap:.60,hp:2.92},
+  {n:20,f:17,t:10,gap:.54,hp:3.38},
+  {n:22,f:19,t:12,b:1,gap:.49,hp:3.9}
+];
+const ROUTE=[[0,2],[1,2],[2,2],[3,2],[3,3],[3,4],[3,5],[4,5],[5,5],[6,5],[6,4],[6,3],[6,2],[6,1],[7,1],[8,1],[8,2],[8,3],[8,4],[9,4],[10,4],[11,4]];
+const paths=new Set(ROUTE.map(([x,y])=>x+','+y));
+const waypoints=[{x:-16,y:80},...ROUTE.map(([x,y])=>({x:x*TILE+16,y:y*TILE+16})),{x:W+18,y:144}];
+const $=id=>document.getElementById(id);
+const canvas=$('map'),ctx=canvas.getContext('2d');
+ctx.imageSmoothingEnabled=false;
+const terrain=document.createElement('canvas');terrain.width=W;terrain.height=H;
+const bg=terrain.getContext('2d');
+let coins,lives,wave,active,paused,result,selected,inspected,hover,towers,zombies,bullets,particles,bursts,queue,spawnTimer,total,spawned,killed,gameTime,lastTime=0,soundOn=true,audio;
+let keyboardTile={x:1,y:1},message='';
+function rect(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function rnd(seed){let s=seed>>>0;return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function drawTree(c,x,y,rng){rect(c,x-2,y+5,5,10,'#18231a');rect(c,x-1,y+7,2,7,'#3e4930');rect(c,x-9,y-3,19,11,'#0f1e18');rect(c,x-7,y-8,15,15,'#182c20');rect(c,x-4,y-12,9,16,'#203b27');rect(c,x-3,y-10,6,3,'#355037');rect(c,x-8,y,5,3,'#294431');rect(c,x+3,y-5,5,3,'#294431');rect(c,x+6,y+3,3,3,'#14251d')}
+function drawRock(c,x,y){rect(c,x-6,y-1,13,6,'#111d19');rect(c,x-5,y-4,10,7,'#33443d');rect(c,x-3,y-6,7,6,'#4b5b53');rect(c,x-3,y-5,4,2,'#67736a');rect(c,x+3,y,3,3,'#26372f')}
+function makeTerrain(){
+  const r=rnd(98172);
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+    let xx=x*TILE,yy=y*TILE,road=paths.has(x+','+y);
+    rect(bg,xx,yy,TILE,TILE,road?['#4a3e2d','#4c3f2f','#514431'][Math.floor(r()*3)]:['#243a29','#263c2b','#283e2c','#293c2b'][Math.floor(r()*4)]);
+    for(let j=0;j<24;j++){let a=xx+Math.floor(r()*30),b=yy+Math.floor(r()*30),p=r();rect(bg,a,b,1+Math.floor(r()*3),1,road?(p>.5?'#5c4a35':'#3e3428'):(p>.5?'#304832':'#1c3122'))}
+    if(!road){
+      for(let j=0;j<4;j++){let a=xx+4+Math.floor(r()*23),b=yy+5+Math.floor(r()*24);rect(bg,a,b,1,3,'#3c5736');rect(bg,a-2,b+2,2,1,'#354c2f');rect(bg,a+1,b+1,2,1,'#49613b')}
+      if(r()<.12)drawRock(bg,xx+16,yy+18);
+      if((y===0||y===7||x===0||x===11)&&r()<.50) drawTree(bg,xx+16,yy+15,r);
+      rect(bg,xx,yy,32,1,'#1a2e22');rect(bg,xx,yy,1,32,'#1a2e22');
+    }else{
+      // Dark, broken dirt shoulders only on edges that do not join the path.
+      const edges=[[0,-1,xx,yy,32,3],[0,1,xx,yy+29,32,3],[-1,0,xx,yy,3,32],[1,0,xx+29,yy,3,32]];
+      for(const [dx,dy,a,b,w,h] of edges)if(!paths.has((x+dx)+','+(y+dy))&&!(x===0&&dx===-1)&&!(x===11&&dx===1)){
+        rect(bg,a,b,w,h,'#766044');rect(bg,a,b,w===32?32:1,h===32?32:1,'#3d4b2d');
+      }
+      if(r()<.22){rect(bg,xx+10,yy+20,4,2,'#675740');rect(bg,xx+11,yy+19,2,1,'#7a684c')}
+    }
+  }
+  // Entry gate: broken fencing. Base: armoured bunker with glowing door.
+  for(let i=0;i<3;i++){rect(bg,1+i*5,64,3,5,'#59624c');rect(bg,1+i*5,90,3,5,'#59624c')}
+  rect(bg,1,67,14,2,'#313c31');rect(bg,1,93,14,2,'#313c31');
+  rect(bg,363,129,21,31,'#151e1a');rect(bg,365,127,19,30,'#4b5a50');rect(bg,368,124,16,4,'#738276');
+  rect(bg,368,135,16,19,'#29392c');rect(bg,371,136,13,16,'#15261a');rect(bg,367,137,2,14,'#a1b96b');rect(bg,370,126,3,2,'#d8c37c');
+  rect(bg,363,128,21,2,'#899087');rect(bg,363,157,21,3,'#26362b');
+}
+function drawZombie(c,x,y,type,step=0,flash=false,dir=1){
+  let z=ZOMBIES[type],tank=type==='tank',boss=type==='boss',fast=type==='fast';
+  c.save();c.translate(Math.round(x),Math.round(y));if(dir<0)c.scale(-1,1);if(tank)c.scale(1.18,1.18);if(boss)c.scale(1.48,1.48);
+  let skin=flash?'#f0f1d0':z.skin,shirt=flash?'#d9d8bf':z.shirt;
+  rect(c,-8,6,17,3,'#151d18');rect(c,-6,1,5,7,'#28332b');rect(c,1,1,5,7,'#323d2d');
+  rect(c,-7,step?7:5,6,3,'#151d19');rect(c,1,step?5:7,6,3,'#151d19');
+  rect(c,-7,-5,14,9,'#202d26');rect(c,-6,-5,12,8,shirt);rect(c,-5,-4,3,7,type==='boss'?'#a06460':'#87917a');rect(c,0,1,4,2,'#713e3b');
+  rect(c,-9,-5+(step?1:0),4,7,skin);rect(c,4,-4-(step?1:0),8,4,skin);rect(c,10,-4-(step?1:0),2,3,'#4b6743');
+  rect(c,-6,-14,12,11,'#18231c');rect(c,-5,-13,10,9,skin);rect(c,-5,-13,10,2,'#475e3f');rect(c,-3,-11,2,2,'#b1c981');rect(c,2,-10,2,2,'#e04e45');rect(c,-2,-7,6,2,'#263328');rect(c,3,-7,2,3,'#8f3d3b');
+  if(fast)rect(c,-7,-14,8,2,'#9c6a3b');
+  if(tank||boss){rect(c,-8,-6,5,5,'#34453d');rect(c,4,-6,5,5,'#384b42')}
+  if(boss){rect(c,-7,-16,3,4,'#d1ad82');rect(c,4,-16,3,4,'#d1ad82');rect(c,-5,-14,10,2,'#572e2c')}
+  c.restore();
+}
+function drawTower(c,x,y,type,level=1,angle=0,flash=0){
+  c.save();c.translate(Math.round(x),Math.round(y));
+  rect(c,-13,-11,26,25,'#13231a');rect(c,-12,-12,24,24,'#526346');rect(c,-10,-10,20,20,'#384b39');
+  for(const [a,b] of [[-10,-10],[8,-10],[-10,8],[8,8]]) rect(c,a,b,2,2,'#8d9971');
+  if(type==='fire'){
+    rect(c,-9,-8,18,16,'#252d25');rect(c,-8,-7,16,14,'#625449');rect(c,-5,-5,10,10,'#282c25');
+    for(let i=-6;i<=6;i+=4)rect(c,i,-5,2,10,'#a85b3b');
+    rect(c,-3,-4,6,8,flash?'#ffb356':'#713c30');rect(c,-2,-4,4,3,'#ec7c40');rect(c,-1,-6,2,5,'#f5c57b');
+  }else{
+    rect(c,-8,-8,16,16,'#182b23');rect(c,-7,-7,14,14,type==='sniper'?'#576c68':'#637a4e');
+    rect(c,-5,-6,10,2,'#a2b389');rect(c,-5,4,10,3,'#34463a');
+    c.save();c.rotate(angle);
+    let barrel=type==='sniper'?18:12;
+    rect(c,-2,-3,barrel+3,6,'#16221f');rect(c,0,-2,barrel,4,type==='sniper'?'#8fa7a4':'#b4b29b');rect(c,1,-2,9,1,'#e0d9b9');
+    rect(c,barrel-3,-3,4,6,'#46534b');if(flash){rect(c,barrel+2,-3,4,6,'#e9a34f');rect(c,barrel+3,-1,6,2,'#f9e7b4')}
+    c.restore();rect(c,-3,-3,6,6,'#26382b');rect(c,-2,-2,4,3,'#839275');
+  }
+  for(let i=0;i<level;i++)rect(c,-6+i*5,11,3,2,'#e6c470');
+  c.restore();
+}
+function initIcons(){
+  for(const el of document.querySelectorAll('[data-tower]'))drawTower(el.querySelector('canvas').getContext('2d'),16,16,el.dataset.tower,1,-.65);
+  for(const el of document.querySelectorAll('[data-enemy]'))drawZombie(el.getContext('2d'),12,14,el.dataset.enemy,0);
+  drawZombie($('logo').getContext('2d'),16,18,'normal',0);
+}
+function stats(t){let f=1+.68*(t.level-1);return {...TOWERS[t.type],damage:Math.round(TOWERS[t.type].damage*f),range:TOWERS[t.type].range+.18*(t.level-1),rate:TOWERS[t.type].rate/(1+.12*(t.level-1))}}
+function upgradeCost(t){return Math.round(TOWERS[t.type].cost*(t.level===1?.8:1.2)/5)*5}
+function setMessage(s){message=s;$('status').textContent=s}
+function reset(){
+  coins=150;lives=20;wave=0;active=false;paused=false;result=null;selected='pistol';inspected=null;hover=null;
+  towers=[];zombies=[];bullets=[];particles=[];bursts=[];queue=[];spawnTimer=0;total=0;spawned=0;killed=0;gameTime=0;
+  $('overlay').hidden=true;setMessage('Pilih tower, lalu klik atau tap rumput.');updateUI();
+}
+function beep(freq=440,ms=70,vol=.028,type='square'){
+  if(!soundOn||!audio||audio.state!=='running')return;
+  const o=audio.createOscillator(),g=audio.createGain(),now=audio.currentTime;
+  o.type=type;o.frequency.setValueAtTime(freq,now);o.frequency.exponentialRampToValueAtTime(Math.max(40,freq*.6),now+ms/1000);
+  g.gain.setValueAtTime(vol,now);g.gain.exponentialRampToValueAtTime(.001,now+ms/1000);o.connect(g);g.connect(audio.destination);o.start();o.stop(now+ms/1000);
+}
+function initAudio(){if(!soundOn)return;try{if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=new AC()}if(audio.state==='suspended')audio.resume().catch(()=>{})}catch(e){}}
+function towerAt(x,y){return towers.find(t=>t.x===x&&t.y===y)}
+function choose(type){if(result)return;selected=type;inspected=null;setMessage('Klik atau tap tile rumput untuk membangun '+TOWERS[type].name+'.');updateUI()}
+function place(x,y){
+  if(result||paused||x<0||y<0||x>=COLS||y>=ROWS)return;
+  const existing=towerAt(x,y);if(existing){inspected=existing;selected=null;setMessage('Tower dipilih. Gunakan Upgrade atau Jual.');updateUI();return}
+  if(!selected){inspected=null;updateUI();return}
+  if(paths.has(x+','+y)){setMessage('Tidak bisa membangun di jalur zombie.');return}
+  const cfg=TOWERS[selected];if(coins<cfg.cost){setMessage('Koin tidak cukup untuk '+cfg.name+'.');return}
+  coins-=cfg.cost;towers.push({x,y,cx:x*TILE+16,cy:y*TILE+16,type:selected,level:1,spent:cfg.cost,cool:0,angle:0,flash:0});
+  beep(520,90,.035);setMessage(cfg.name+' dibangun.');updateUI();
+}
+function upgrade(){
+  let t=inspected;if(!t||t.level>=3||result||paused)return;
+  let cost=upgradeCost(t);if(coins<cost)return;coins-=cost;t.spent+=cost;t.level++;beep(760,100,.04);setMessage('Tower ditingkatkan ke level '+t.level+'.');updateUI()
+}
+function sell(){
+  let t=inspected;if(!t||result||paused)return;let back=Math.floor(t.spent*.65);coins+=back;towers=towers.filter(a=>a!==t);inspected=null;beep(350,100,.035);setMessage('Tower dijual: +'+back+' koin.');updateUI()
+}
+function waveQueue(w){
+  let a=[];const r=rnd(105+w*197),cfg=WAVES[w-1];
+  for(const [type,count] of [['normal',cfg.n],['fast',cfg.f],['tank',cfg.t]])for(let i=0;i<count;i++)a.push(type);
+  for(let i=a.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  if(cfg.b)a.splice(Math.floor(a.length*.62),0,'boss');
+  return a;
+}
+function startWave(){
+  if(active||result||paused||wave>=WAVES.length)return;initAudio();wave++;queue=waveQueue(wave);total=queue.length;spawned=0;killed=0;active=true;spawnTimer=.25;
+  setMessage(wave===10?'AWAS! Boss zombie mendekat!':'Wave '+wave+' dimulai. Pertahankan markas!');beep(220,150,.045,'triangle');updateUI();
+}
+function spawn(type){
+  const z=ZOMBIES[type],cfg=WAVES[wave-1],hp=Math.round(z.hp*cfg.hp);
+  zombies.push({type,x:waypoints[0].x,y:waypoints[0].y,hp,maxHP:hp,index:1,progress:0,speed:z.speed*(1+.018*(wave-1)),dead:false,flash:0,dir:1,step:Math.random()});
+  spawned++;updateUI();
+}
+function hit(z,damage){
+  if(z.dead)return;z.hp-=damage;z.flash=.11;
+  if(z.hp<=0){
+    z.dead=true;killed++;coins+=ZOMBIES[z.type].reward;
+    for(let i=0;i<9;i++)particles.push({x:z.x,y:z.y,dx:(Math.random()-.5)*58,dy:(Math.random()-.5)*55,life:.4+Math.random()*.4,color:i%3?'#873c3b':'#b74b49',size:1+Math.floor(Math.random()*3)});
+    particles.push({x:z.x,y:z.y-12,dx:0,dy:-16,life:.85,text:'+'+ZOMBIES[z.type].reward,color:'#e9bf70'});
+    beep(170,50,.014,'triangle');updateUI();
+  }
+}
+function finish(win){
+  result=win?'win':'lose';active=false;paused=false;queue=[];$('overlay').hidden=false;
+  $('overlayTitle').textContent=win?'MARKAS SELAMAT!':'MARKAS JATUH';
+  $('overlayText').textContent=win?'Semua 10 wave dikalahkan. Nyawa tersisa: '+lives+'/20.':'Pertahanan gagal di wave '+wave+'. Coba strategi tower yang berbeda.';
+  $('overlayAction').textContent='MAIN LAGI';setMessage(win?'Kemenangan!':'Game over.');beep(win?660:100,400,.05,'triangle');updateUI()
+}
+function togglePause(){
+  if(result||!active)return;paused=!paused;$('overlay').hidden=!paused;
+  if(paused){$('overlayTitle').textContent='DIJEDA';$('overlayText').textContent='Pertempuran dihentikan sementara.';$('overlayAction').textContent='LANJUTKAN'}
+  setMessage(paused?'Game dijeda.':'Pertempuran dilanjutkan.');updateUI()
+}
+function tick(dt){
+  gameTime+=dt;
+  if(active){
+    spawnTimer-=dt;while(queue.length&&spawnTimer<=0){spawn(queue.shift());spawnTimer+=WAVES[wave-1].gap}
+    for(const z of zombies){
+      if(z.dead)continue;z.flash=Math.max(0,z.flash-dt);let distance=z.speed*dt;
+      while(distance>0&&!z.dead){
+        let target=waypoints[z.index];if(!target){z.dead=true;lives=Math.max(0,lives-1);beep(90,140,.045);setMessage('Zombie menembus markas!');updateUI();if(lives<=0){finish(false);return}break}
+        let dx=target.x-z.x,dy=target.y-z.y,d=Math.hypot(dx,dy);if(dx!==0)z.dir=Math.sign(dx);
+        let move=Math.min(d,distance);if(d>0){z.x+=dx/d*move;z.y+=dy/d*move;z.progress+=move;distance-=move}
+        if(d<=move+.0001){z.x=target.x;z.y=target.y;z.index++}
+      }
+    }
+    for(const t of towers){
+      let s=stats(t);t.cool=Math.max(0,t.cool-dt);t.flash=Math.max(0,t.flash-dt);
+      let target=null;
+      for(const z of zombies)if(!z.dead&&Math.hypot(z.x-t.cx,z.y-t.cy)<=s.range*TILE&&(!target||z.progress>target.progress))target=z;
+      if(!target)continue;t.angle=Math.atan2(target.y-t.cy,target.x-t.cx);
+      if(t.cool<=0){t.cool=s.rate;t.flash=.13;bullets.push({x:t.cx,y:t.cy,target,tx:target.x,ty:target.y,type:t.type,damage:s.damage,speed:s.speed,aoe:s.aoe||0});beep(t.type==='sniper'?140:t.type==='fire'?120:340,t.type==='sniper'?100:35,.011,t.type==='fire'?'triangle':'square')}
+    }
+    for(const b of bullets){
+      // Projectile homes toward its living target; a dead target still receives the visual impact.
+      if(!b.target.dead){b.tx=b.target.x;b.ty=b.target.y}
+      let dx=b.tx-b.x,dy=b.ty-b.y,d=Math.hypot(dx,dy),move=b.speed*dt;
+      if(d<=move+2){
+        b.done=true;
+        if(b.aoe){bursts.push({x:b.tx,y:b.ty,r:b.aoe*TILE,life:.34,max:.34});for(const z of zombies)if(!z.dead&&Math.hypot(z.x-b.tx,z.y-b.ty)<=b.aoe*TILE)hit(z,b.damage)}
+        else hit(b.target,b.damage);
+      }else{b.x+=dx/d*move;b.y+=dy/d*move}
+    }
+    bullets=bullets.filter(b=>!b.done);zombies=zombies.filter(z=>!z.dead);
+    if(!queue.length&&!zombies.length){
+      active=false;bullets=[];const bonus=20+wave*4;coins+=bonus;
+      if(wave===10)finish(true);else{setMessage('Wave '+wave+' selesai! Bonus +'+bonus+' koin.');beep(530,130,.04,'triangle');updateUI()}
+    }
+  }
+  for(const p of particles){p.life-=dt;p.x+=p.dx*dt;p.y+=p.dy*dt}particles=particles.filter(p=>p.life>0);
+  for(const b of bursts)b.life-=dt;bursts=bursts.filter(b=>b.life>0);
+}
+function updateUI(){
+  $('coins').textContent=coins;$('lives').textContent=lives;$('wave').textContent=wave+'/10';
+  $('start').textContent=active?'WAVE BERJALAN':result?'SELESAI':'▶ MULAI WAVE '+Math.min(10,wave+1);
+  $('start').disabled=active||!!result||paused;$('pause').disabled=!active||!!result;$('pause').textContent=paused?'▶ LANJUT':'Ⅱ PAUSE';
+  $('waveState').textContent=result?(result==='win'?'MENANG':'KALAH'):paused?'DIJEDA':active?'WASPADA':'SIAP';
+  $('remaining').textContent=active?(queue.length+zombies.filter(z=>!z.dead).length)+' musuh':result?'Game selesai':'Wave '+Math.min(10,wave+1);
+  $('progress').style.width=total?100*(total-(queue.length+zombies.filter(z=>!z.dead).length))/total+'%':'0%';
+  let upcoming=WAVES[Math.min(wave,9)];
+  $('nextInfo').textContent=active?'Wave '+wave+' · '+spawned+'/'+total+' zombie muncul. '+(wave===10?'Boss zombie terdeteksi!':'Jaga semua sektor.') : result?'Total wave tercapai: '+wave:'Berikutnya: '+upcoming.n+' biasa, '+upcoming.f+' cepat, '+upcoming.t+' tank'+(upcoming.b?' + boss':'')+'.';
+  for(const el of document.querySelectorAll('[data-tower]')){let sel=el.dataset.tower===selected;el.classList.toggle('active',sel);el.setAttribute('aria-pressed',sel);el.disabled=!!result}
+  $('upgrade').hidden=!inspected;$('sell').hidden=!inspected;
+  if(inspected){
+    let t=inspected,s=stats(t),cost=upgradeCost(t);
+    $('selectionTitle').textContent=s.name+' · Lv '+t.level;
+    $('selectionInfo').textContent='Damage '+s.damage+' · Jarak '+s.range.toFixed(1)+' tile\nInterval '+s.rate.toFixed(2)+' dtk'+(s.aoe?' · Area '+s.aoe+' tile':'');
+    $('upgrade').textContent=t.level>=3?'LEVEL MAKSIMAL':'↑ UPGRADE · '+cost+' KOIN';$('upgrade').disabled=t.level>=3||coins<cost||paused||!!result;
+    $('sell').textContent='JUAL · +'+Math.floor(t.spent*.65)+' KOIN';$('sell').disabled=paused||!!result;
+  }else{
+    let s=TOWERS[selected];$('selectionTitle').textContent=s?s.name:'Tidak ada tower dipilih';
+    $('selectionInfo').textContent=s?'Damage '+s.damage+' · Jarak '+s.range+' tile\nInterval '+s.rate+' dtk'+(s.aoe?' · Area '+s.aoe+' tile':'')+'\nKlik rumput untuk membangun.':'Pilih tower di panel bawah, atau klik tower yang sudah terpasang.';
+  }
+}
+function render(){
+  ctx.drawImage(terrain,0,0);
+  let range=inspected;
+  if(hover){const on=towerAt(hover.x,hover.y);if(on)range=on;else if(selected&&!paths.has(hover.x+','+hover.y))range={x:hover.x,y:hover.y,cx:hover.x*32+16,cy:hover.y*32+16,type:selected,level:1}}
+  if(range){let s=stats(range);ctx.beginPath();ctx.arc(range.cx,range.cy,s.range*TILE,0,Math.PI*2);ctx.fillStyle='#b3d27617';ctx.fill();ctx.strokeStyle='#b8d687a0';ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.stroke();ctx.setLineDash([])}
+  if(hover){const x=hover.x*32,y=hover.y*32,valid=!paths.has(hover.x+','+hover.y)&&(!selected||coins>=TOWERS[selected].cost);ctx.strokeStyle=valid?'#bbd98c':'#cf665a';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,31,31)}
+  if(inspected){ctx.strokeStyle='#eed091';ctx.strokeRect(inspected.x*32+.5,inspected.y*32+.5,31,31)}
+  for(const t of towers)drawTower(ctx,t.cx,t.cy,t.type,t.level,t.angle,t.flash);
+  for(const z of [...zombies].sort((a,b)=>a.y-b.y)){
+    drawZombie(ctx,z.x,z.y,z.type,Math.floor(gameTime*(z.type==='fast'?8:5)+z.step*2)%2,z.flash>0,z.dir);
+    let w=z.type==='boss'?25:z.type==='tank'?19:15,y=z.y-(z.type==='boss'?28:z.type==='tank'?23:19);
+    rect(ctx,z.x-w/2-1,y-1,w+2,4,'#111a15');rect(ctx,z.x-w/2,y,w,2,'#8f3e3c');rect(ctx,z.x-w/2,y,Math.max(0,w*z.hp/z.maxHP),2,z.type==='boss'?'#e7a960':'#b1cc76');
+  }
+  if(hover&&selected&&!towerAt(hover.x,hover.y)&&!paths.has(hover.x+','+hover.y)&&coins>=TOWERS[selected].cost){
+    ctx.globalAlpha=.55;drawTower(ctx,hover.x*32+16,hover.y*32+16,selected,1,-.6);ctx.globalAlpha=1;
+  }
+  for(const b of bullets){if(b.type==='fire'){rect(ctx,b.x-1,b.y-1,4,4,'#bd5433');rect(ctx,b.x,b.y,2,2,'#f2bb64')}else{rect(ctx,b.x-1,b.y-1,b.type==='sniper'?5:3,2,b.type==='sniper'?'#b1e5e6':'#f7dfa0')}}
+  for(const b of bursts){let progress=1-b.life/b.max;ctx.globalAlpha=b.life/b.max*.7;for(let i=0;i<14;i++){let angle=i*Math.PI/7;let x=b.x+Math.cos(angle)*b.r*progress,y=b.y+Math.sin(angle)*b.r*progress;rect(ctx,x,y,3,3,i%2?'#ffb34e':'#e15c39')}ctx.globalAlpha=1}
+  for(const p of particles){ctx.globalAlpha=Math.min(1,p.life*3);if(p.text){ctx.font='bold 8px monospace';ctx.fillStyle=p.color;ctx.fillText(p.text,Math.round(p.x),Math.round(p.y))}else rect(ctx,p.x,p.y,p.size,p.size,p.color);ctx.globalAlpha=1}
+}
+function frame(time){
+  const dt=lastTime?Math.min(.05,(time-lastTime)/1000):0;lastTime=time;
+  if(!paused&&!result)tick(dt);render();requestAnimationFrame(frame);
+}
+function pointerTile(e){const b=canvas.getBoundingClientRect();return {x:Math.floor((e.clientX-b.left)/b.width*COLS),y:Math.floor((e.clientY-b.top)/b.height*ROWS)}}
+canvas.addEventListener('pointermove',e=>{hover=pointerTile(e);if(hover.x<0||hover.y<0||hover.x>=COLS||hover.y>=ROWS)hover=null});
+canvas.addEventListener('pointerleave',()=>hover=null);
+canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;initAudio();const p=pointerTile(e);keyboardTile=p;place(p.x,p.y);if(e.pointerType==='touch')hover=null});
+canvas.addEventListener('keydown',e=>{
+  let d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(d){e.preventDefault();keyboardTile.x=Math.max(0,Math.min(COLS-1,keyboardTile.x+d[0]));keyboardTile.y=Math.max(0,Math.min(ROWS-1,keyboardTile.y+d[1]));hover={...keyboardTile}}
+  if(e.key==='Enter'){e.preventDefault();initAudio();place(keyboardTile.x,keyboardTile.y)}
+});
+for(const el of document.querySelectorAll('[data-tower]'))el.addEventListener('click',()=>{initAudio();choose(el.dataset.tower)});
+$('start').onclick=startWave;$('pause').onclick=togglePause;$('upgrade').onclick=upgrade;$('sell').onclick=sell;
+$('restart').onclick=()=>{if(wave===0&&towers.length===0||result||confirm('Mulai ulang permainan? Semua kemajuan akan hilang.'))reset()};
+$('overlayAction').onclick=()=>result?reset():togglePause();
+$('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent='♫ SUARA '+(soundOn?'ON':'OFF');$('sound').setAttribute('aria-pressed',soundOn);if(soundOn){initAudio();beep(550,80,.035)}};
+document.addEventListener('keydown',e=>{if(e.repeat||['BUTTON','INPUT'].includes(e.target.tagName))return;const key=e.key;if(key==='1')choose('pistol');else if(key==='2')choose('sniper');else if(key==='3')choose('fire');else if(key==='Escape'){selected=null;inspected=null;updateUI()}else if(key===' '){e.preventDefault();active?togglePause():startWave()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&active&&!paused&&!result)togglePause()});
+makeTerrain();initIcons();reset();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
