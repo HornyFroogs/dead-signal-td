@@ -87,7 +87,7 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#677a6b;margin-t
 header{flex-wrap:wrap;gap:12px}
 .header-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
 .header-actions button,.language{font-size:11px;min-height:38px}
-#voice{padding:10px 12px;white-space:nowrap}
+#zombieVoice{padding:10px 12px;white-space:nowrap}
 .identity .sub{letter-spacing:1.7px}
 .version{color:#88a36b;font-size:11px;vertical-align:middle;letter-spacing:0;text-shadow:none}
 [hidden]{display:none!important}
@@ -128,7 +128,6 @@ header{flex-wrap:wrap;gap:12px}
 .enemy canvas{width:25px;height:25px;flex-shrink:0}
 .enemy span{overflow-wrap:anywhere}
 .enemy em{display:none}
-#voiceHint{font-size:10px;color:#8c9d88}
 #selectionInfo{font-size:12px;white-space:pre-line;line-height:1.45}
 .inspection-ability{font-size:11px;color:#e4c785;line-height:1.45;min-height:0;margin:8px 0 0}
 .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -156,7 +155,7 @@ header{flex-wrap:wrap;gap:12px}
   <div class="header-actions">
     <select id="language" class="language" aria-label="Bahasa / Language"><option value="id">ID · Indonesia</option><option value="en">EN · English</option></select>
     <button id="sound" class="sound" aria-pressed="true">♫ SUARA ON</button>
-    <button id="voice" aria-pressed="true">◉ VOICE ON</button>
+    <button id="zombieVoice" aria-pressed="true">◉ ZOMBIE ON</button>
   </div>
 </header>
 <section id="menuScreen" class="menu-screen" data-i18n-label="mainMenuLabel" aria-label="Menu utama">
@@ -275,7 +274,8 @@ const terrain=document.createElement('canvas');terrain.width=W;terrain.height=H;
 const bg=terrain.getContext('2d');ctx.imageSmoothingEnabled=false;menuCtx.imageSmoothingEnabled=false;
 let mode='campaign',difficulty='normal',gameMode='campaign',gameDifficulty='normal',menuOpen=true,gameSpeed=1;
 let coins,lives,maxLives,wave,completed,active,paused,result,selected,inspected,hover,towers,zombies,pendingZombies,bullets,particles,bursts,queue,spawnTimer,total,spawned,killed,gameTime,currentConfig,lastTime=0,menuTime=0,dirty=false,lastInspectRefresh=0;
-let soundOn=true,voiceOn=true,audio,lastBreachAnnouncement=-Infinity;
+let soundOn=true,zombieVoiceOn=true,audio,zombieSource=null,nextZombieVoiceAt=0;
+const zombieClips=new Map();
 let keyboardTile={x:1,y:1},message={key:'readyMessage',params:{}};
 const TEXT={
   "id": {
@@ -386,10 +386,9 @@ const TEXT={
     "menuConfirm": "Kembali ke menu? Progres permainan saat ini akan hilang.",
     "speedLabel": "KECEPATAN",
     "towerHint": "Pilih tower · tap rumput",
-    "voiceOn": "◉ NARASI ON",
-    "voiceOff": "◉ NARASI OFF",
-    "voiceTitle": "Aktifkan atau matikan voice announcer",
-    "voiceFallback": "Voice tidak didukung perangkat; sinyal audio digunakan sebagai gantinya.",
+    "zombieVoiceOn": "◉ ZOMBIE ON",
+    "zombieVoiceOff": "◉ ZOMBIE OFF",
+    "zombieVoiceTitle": "Aktifkan atau matikan geraman dan rintihan zombie",
     "minigun": "Minigun",
     "frost": "Tower Es",
     "tesla": "Tower Tesla",
@@ -424,15 +423,6 @@ const TEXT={
     "towerDisabled": "⚠ Tower dinonaktifkan racun ({seconds} dtk)",
     "endlessLoseText": "Bertahan hingga wave {wave}! Wave selesai: {completed}. Rekor: {best}.",
     "endlessTitle": "SINYAL TERPUTUS",
-    "welcomeVoice": "Komandan, pertahanan siap. Lindungi markas!",
-    "waveVoice": "Wave {wave} dimulai. Bersiap!",
-    "bossVoice": "Peringatan! Boss terdeteksi dalam wave {wave}.",
-    "clearVoice": "Wave {wave} diamankan. Pertahanan siap.",
-    "breachVoice": "Peringatan! Markas diserang.",
-    "winVoice": "Misi berhasil. Markas selamat.",
-    "loseVoice": "Sinyal terputus. Markas jatuh.",
-    "pauseVoice": "Pertempuran dijeda.",
-    "voiceTest": "Voice announcer aktif.",
     "speedMessage": "Kecepatan permainan: {speed}×.",
     "modeReady": "Pilih tower, lalu mulai wave pertama.",
     "bestSaved": "Rekor: {wave} wave",
@@ -546,10 +536,9 @@ const TEXT={
     "menuConfirm": "Return to the menu? Current game progress will be lost.",
     "speedLabel": "GAME SPEED",
     "towerHint": "Select tower · tap grass",
-    "voiceOn": "◉ VOICE ON",
-    "voiceOff": "◉ VOICE OFF",
-    "voiceTitle": "Toggle the voice announcer",
-    "voiceFallback": "Speech is unavailable on this device; audio signals are used instead.",
+    "zombieVoiceOn": "◉ ZOMBIES ON",
+    "zombieVoiceOff": "◉ ZOMBIES OFF",
+    "zombieVoiceTitle": "Toggle zombie growls and moans",
     "minigun": "Minigun",
     "frost": "Frost Tower",
     "tesla": "Tesla Tower",
@@ -584,15 +573,6 @@ const TEXT={
     "towerDisabled": "⚠ Tower disabled by toxin ({seconds} sec)",
     "endlessLoseText": "You reached wave {wave}! Waves cleared: {completed}. Best: {best}.",
     "endlessTitle": "SIGNAL LOST",
-    "welcomeVoice": "Commander, defenses ready. Protect the base!",
-    "waveVoice": "Wave {wave} incoming. Stay alert!",
-    "bossVoice": "Warning! Boss detected in wave {wave}.",
-    "clearVoice": "Wave {wave} secured. Stand by.",
-    "breachVoice": "Warning! The base is under attack.",
-    "winVoice": "Mission accomplished. Base secured.",
-    "loseVoice": "Signal lost. The base has fallen.",
-    "pauseVoice": "Battle paused.",
-    "voiceTest": "Voice announcer enabled.",
     "speedMessage": "Game speed: {speed}×.",
     "modeReady": "Select a tower, then start the first wave.",
     "bestSaved": "Best: {wave} waves",
@@ -600,20 +580,18 @@ const TEXT={
   }
 };
 // ===== Bilingual interface and device-local settings =====
-const LANGUAGE_KEY='dead-signal-language',VOICE_KEY='dead-signal-voice',SOUND_KEY='dead-signal-sound';
+const LANGUAGE_KEY='dead-signal-language',ZOMBIE_VOICE_KEY='dead-signal-zombie-voice',SOUND_KEY='dead-signal-sound';
 function readSetting(key,fallback){try{return localStorage.getItem(key)??fallback}catch(e){return fallback}}
 function saveSetting(key,value){try{localStorage.setItem(key,String(value))}catch(e){}}
 let language=readSetting(LANGUAGE_KEY,'id')==='en'?'en':'id';
-voiceOn=readSetting(VOICE_KEY,'on')!=='off';soundOn=readSetting(SOUND_KEY,'on')!=='off';
+zombieVoiceOn=readSetting(ZOMBIE_VOICE_KEY,'on')!=='off';soundOn=readSetting(SOUND_KEY,'on')!=='off';
 function tr(key,params={}){const val=TEXT[language][key]??TEXT.id[key]??key;return val.replace(/\{(\w+)\}/g,(_,n)=>String(params[n]??''))}
 function towerName(type){return tr(type)}
 function refreshMessage(){const p={...message.params};if(p.tower)p.tower=towerName(p.tower);$('status').textContent=tr(message.key,p)}
 function setMessage(key,params={}){message={key,params};refreshMessage()}
-function speechAvailable(){return typeof window!=='undefined'&&'speechSynthesis' in window&&typeof window.SpeechSynthesisUtterance==='function'}
-function stopVoice(){try{if(speechAvailable())window.speechSynthesis.cancel()}catch(e){}}
 function refreshAudio(){
  $('sound').textContent=tr(soundOn?'soundOn':'soundOff');$('sound').title=tr('soundTitle');$('sound').setAttribute('aria-pressed',soundOn);
- $('voice').textContent=tr(voiceOn?'voiceOn':'voiceOff');$('voice').title=tr(speechAvailable()?'voiceTitle':'voiceFallback');$('voice').setAttribute('aria-pressed',voiceOn)
+ $('zombieVoice').textContent=tr(zombieVoiceOn?'zombieVoiceOn':'zombieVoiceOff');$('zombieVoice').title=tr('zombieVoiceTitle');$('zombieVoice').setAttribute('aria-pressed',zombieVoiceOn)
 }
 function refreshMenu(){
  for(const el of document.querySelectorAll('[data-mode]')){let sel=el.dataset.mode===mode;el.classList.toggle('active',sel);el.setAttribute('aria-pressed',sel)}
@@ -625,7 +603,7 @@ function refreshCards(){
  for(const el of document.querySelectorAll('[data-enemy-kind]')){const type=el.dataset.enemyKind;el.querySelector('span').textContent=tr(ENEMY_KEYS[type]);el.title=tr(ENEMY_DESC[type]);el.setAttribute('aria-label',tr(ENEMY_KEYS[type])+': '+tr(ENEMY_DESC[type]))}
 }
 function setLanguage(next,persist=true){
- if(next!=='id'&&next!=='en')return;stopVoice();language=next;document.documentElement.lang=next;
+ if(next!=='id'&&next!=='en')return;language=next;document.documentElement.lang=next;
  $('language').value=next;$('language').title=tr('languageTitle');
  for(const el of document.querySelectorAll('[data-i18n]'))el.textContent=tr(el.dataset.i18n);
  for(const el of document.querySelectorAll('[data-i18n-label]'))el.setAttribute('aria-label',tr(el.dataset.i18nLabel));
@@ -744,36 +722,95 @@ function drawMenu(){
  for(let i=0;i<7;i++){const x=(i*71+time*(8+i))%W,y=40+i*29;rect(menuCtx,x,y+Math.sin(time+i)*4,1,1,'#b6d48a')}
 }
 
-// ===== Retro sound and optional bilingual voice announcer =====
-function initAudio(){if(!soundOn&&!voiceOn)return;try{if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=new AC()}if(audio.state==='suspended')audio.resume().catch(()=>{})}catch(e){}}
+// ===== Retro sound and procedural zombie vocal effects =====
+function initAudio(){if(!soundOn&&!zombieVoiceOn)return;try{if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=new AC()}if(audio.state==='suspended')audio.resume().catch(()=>{})}catch(e){}}
 function beep(freq=440,ms=70,vol=.028,type='square',endRatio=.6){
  if(!soundOn||!audio||audio.state!=='running')return;try{
  const o=audio.createOscillator(),g=audio.createGain(),now=audio.currentTime;o.type=type;o.frequency.setValueAtTime(freq,now);o.frequency.exponentialRampToValueAtTime(Math.max(40,freq*endRatio),now+ms/1000);
  g.gain.setValueAtTime(vol,now);g.gain.exponentialRampToValueAtTime(.001,now+ms/1000);o.connect(g);g.connect(audio.destination);o.start();o.stop(now+ms/1000)
  }catch(e){}
 }
-function voiceEffect(key,params={},urgent=false){
- if(!voiceOn)return;initAudio();
- if(!speechAvailable()){beep(420,110,.035,'triangle',.45);return}
+// All monster sounds are synthesized in memory: a jittering vocal pulse, breath noise,
+// and resonant throat/mouth filters. No speech synthesis or external recordings.
+const ZOMBIE_VOCALS={
+ normal:{pitch:90,duration:.92,formants:[470,1050,1950],rough:.44},
+ fast:{pitch:155,duration:.49,formants:[690,1510,2480],rough:.58},
+ tank:{pitch:60,duration:1.12,formants:[350,790,1510],rough:.52},
+ armored:{pitch:76,duration:.84,formants:[430,1050,2200],rough:.60},
+ toxic:{pitch:115,duration:.83,formants:[560,1340,2250],rough:.72},
+ regen:{pitch:103,duration:1.03,formants:[430,970,1900],rough:.38},
+ splitter:{pitch:132,duration:.64,formants:[600,1420,2430],rough:.59},
+ splitling:{pitch:190,duration:.38,formants:[780,1700,2680],rough:.64},
+ boss:{pitch:46,duration:1.74,formants:[280,650,1250],rough:.59}
+};
+function createZombieClip(type,death,variant){
+ const cfg=ZOMBIE_VOCALS[type]||ZOMBIE_VOCALS.normal;
+ const rate=16000,duration=cfg.duration*(death?.57:1)*(variant===0?.91:1.08);
+ const buffer=audio.createBuffer(1,Math.ceil(rate*duration),rate),data=buffer.getChannelData(0);
+ const frequency=cfg.pitch*(death?1.30:1)*(variant===0?.96:1.07);
+ // Resonant band-pass filters mimic the changing resonances of a mouth and throat.
+ const filters=cfg.formants.map((f,i)=>({f,q:[2.7,4.0,3.1][i],weight:[1,.58,.28][i],x1:0,x2:0,y1:0,y2:0}));
+ let phase=0,breath=0,peak=0;
+ for(let i=0;i<data.length;i++){
+   const t=i/rate,u=t/duration,white=Math.random()*2-1;
+   breath=.78*breath+.22*white;
+   const bend=(death?1.05-.66*u:.82+.30*Math.sin(Math.PI*u)-.13*u);
+   const pitch=frequency*bend*(1+.045*Math.sin(t*37)+.018*white);
+   phase=(phase+pitch/rate)%1;
+   // A rough, asymmetric glottal pulse and low subharmonics form the voiced growl.
+   const pulse=(phase<.33?Math.sin(Math.PI*phase/.33):-.26*Math.sin(Math.PI*(phase-.33)/.67));
+   const gravel=.64*pulse+.22*Math.sin(2*Math.PI*phase)+.14*Math.sin(Math.PI*t*pitch);
+   const excitation=gravel*(1-cfg.rough*.65)+breath*cfg.rough*1.1+white*cfg.rough*.08;
+   let output=gravel*.18+breath*.16;
+   for(const band of filters){
+     const f=band.f*(1+.10*Math.sin(t*6+variant)-.12*u);
+     const w=2*Math.PI*f/rate,alpha=Math.sin(w)/(2*band.q),a0=1+alpha;
+     const y=(alpha*(excitation-band.x2)+2*Math.cos(w)*band.y1-(1-alpha)*band.y2)/a0;
+     band.x2=band.x1;band.x1=excitation;band.y2=band.y1;band.y1=y;
+     output+=y*band.weight;
+   }
+   const attack=Math.min(1,t/(death?.028:.085)),release=Math.min(1,(duration-t)/(death?.12:.25));
+   const envelope=attack*release*(.72+.28*Math.sin(t*16+variant));
+   const value=Math.tanh(output*(type==='boss'?3.5:2.4))*envelope;
+   data[i]=value;peak=Math.max(peak,Math.abs(value));
+ }
+ // Normalize each clip, keeping headroom for shots, impacts, and other effects.
+ const gain=.78/Math.max(.05,peak);for(let i=0;i<data.length;i++)data[i]*=gain;
+ return buffer
+}
+function stopZombieVoices(){
+ if(zombieSource){const source=zombieSource;zombieSource=null;try{source.stop();source.disconnect()}catch(e){}}
+ nextZombieVoiceAt=0
+}
+function zombieSound(type,event='moan',priority=false){
+ if(!zombieVoiceOn||!audio||audio.state!=='running')return false;
+ const now=audio.currentTime;
+ if(!priority&&(zombieSource||now<nextZombieVoiceAt))return false;
+ if(priority)stopZombieVoices();
  try{
-   const synth=window.speechSynthesis;if(synth.speaking&&!urgent)return;if(urgent)synth.cancel();
-   const u=new window.SpeechSynthesisUtterance(tr(key,params));u.lang=language==='id'?'id-ID':'en-US';u.rate=.94;u.pitch=.78;u.volume=.85;
-   const voices=synth.getVoices(),preferred=voices.find(v=>v.localService&&v.lang.toLowerCase().startsWith(language))||voices.find(v=>v.lang.toLowerCase().startsWith(language));
-   // Some platforms supply no matching spoken voice. A radio tone still marks the event.
-   if(voices.length&&!preferred){beep(420,100,.035,'triangle',.45);return}
-   if(preferred)u.voice=preferred;
-   u.onerror=()=>beep(360,110,.026,'triangle');
-   beep(620,50,.018,'triangle');synth.speak(u)
- }catch(e){beep(360,100,.028,'triangle')}
+   const death=event==='death',variant=Math.floor(Math.random()*2),key=type+':'+event+':'+variant;
+   // Reuse buffers; at most two short clips per enemy and event are cached.
+   if(!zombieClips.has(key))zombieClips.set(key,createZombieClip(type,death,variant));
+   const source=audio.createBufferSource(),gain=audio.createGain();
+   source.buffer=zombieClips.get(key);source.playbackRate.value=.93+Math.random()*.15;
+   gain.gain.value=type==='boss'?.36:death?.21:.28;
+   source.connect(gain);gain.connect(audio.destination);zombieSource=source;
+   source.onended=()=>{if(zombieSource===source)zombieSource=null;source.disconnect();gain.disconnect()};
+   source.start();nextZombieVoiceAt=now+(type==='boss'?2.8:1.5+Math.random()*1.8);
+   return true
+ }catch(e){stopZombieVoices();return false}
+}
+function ambientZombieVoices(){
+ if(!zombieVoiceOn||!active||paused||result||!audio||audio.state!=='running'||zombieSource||audio.currentTime<nextZombieVoiceAt)return;
+ const living=zombies.filter(z=>!z.dead);if(!living.length)return;
+ const boss=living.find(z=>z.type==='boss'),z=boss&&Math.random()<.45?boss:living[Math.floor(Math.random()*living.length)];
+ zombieSound(z.type)
 }
 function shotSound(type){
  const fx={pistol:[340,35,.011,'square'],sniper:[140,100,.018,'square'],fire:[120,85,.017,'triangle'],minigun:[280,28,.006,'square'],frost:[840,90,.012,'sine'],tesla:[1350,75,.014,'sawtooth'],mortar:[125,150,.022,'triangle']};
  beep(...fx[type])
 }
-function zombieSound(type){
- if(type==='boss')beep(88,420,.055,'sawtooth',.45);
- else if(type==='toxic'||type==='tank'||type==='splitter')beep(112,170,.018,'triangle',.48)
-}
+
 
 // ===== Wave, economy, placement, and progression =====
 function getWaveConfig(w){
@@ -798,16 +835,16 @@ function stats(t){
 function upgradeCost(t){return Math.round(TOWERS[t.type].cost*(t.level===1?.8:1.2)/5)*5}
 function towerAt(x,y){return towers.find(t=>t.x===x&&t.y===y)}
 function resetGame(){
- stopVoice();const d=DIFFICULTY[gameDifficulty];coins=d.coins;lives=maxLives=d.lives;wave=0;completed=0;active=false;paused=false;result=null;selected='pistol';inspected=null;hover=null;gameSpeed=1;
- towers=[];zombies=[];pendingZombies=[];bullets=[];particles=[];bursts=[];queue=[];spawnTimer=0;total=0;spawned=0;killed=0;gameTime=0;currentConfig=null;lastBreachAnnouncement=-Infinity;dirty=false;lastInspectRefresh=0;
+ stopZombieVoices();const d=DIFFICULTY[gameDifficulty];coins=d.coins;lives=maxLives=d.lives;wave=0;completed=0;active=false;paused=false;result=null;selected='pistol';inspected=null;hover=null;gameSpeed=1;
+ towers=[];zombies=[];pendingZombies=[];bullets=[];particles=[];bursts=[];queue=[];spawnTimer=0;total=0;spawned=0;killed=0;gameTime=0;currentConfig=null;dirty=false;lastInspectRefresh=0;
  $('overlay').hidden=true;setMessage('modeReady');updateUI()
 }
 function openMenu(ask=true){
  if(ask&&!menuOpen&&(wave>0||towers.length)&&!result&&!confirm(tr('menuConfirm')))return;
- stopVoice();active=false;paused=false;menuOpen=true;hover=null;$('menuScreen').hidden=false;$('gameScreen').hidden=true;refreshMenu()
+ stopZombieVoices();active=false;paused=false;menuOpen=true;hover=null;$('menuScreen').hidden=false;$('gameScreen').hidden=true;refreshMenu()
 }
 function deployGame(){
- initAudio();gameMode=mode;gameDifficulty=difficulty;menuOpen=false;$('menuScreen').hidden=true;$('gameScreen').hidden=false;resetGame();voiceEffect('welcomeVoice',{},true)
+ initAudio();gameMode=mode;gameDifficulty=difficulty;menuOpen=false;$('menuScreen').hidden=true;$('gameScreen').hidden=false;resetGame();beep(470,90,.03,'triangle')
 }
 function choose(type){if(menuOpen||result||!TOWERS[type])return;selected=type;inspected=null;setMessage('chooseMessage',{tower:type});updateUI()}
 function place(x,y){
@@ -829,15 +866,15 @@ function sell(){
 }
 function startWave(){
  if(menuOpen||active||result||paused||(gameMode==='campaign'&&wave>=10))return;
- initAudio();wave++;currentConfig=getWaveConfig(wave);queue=waveQueue(wave);total=queue.length;spawned=0;killed=0;active=true;spawnTimer=.25;lastBreachAnnouncement=-Infinity;
- setMessage(currentConfig.b?'bossWarning':'waveStarted',{wave});voiceEffect(currentConfig.b?'bossVoice':'waveVoice',{wave},true);beep(220,150,.045,'triangle');updateUI()
+ initAudio();wave++;currentConfig=getWaveConfig(wave);queue=waveQueue(wave);total=queue.length;spawned=0;killed=0;active=true;spawnTimer=.25;
+ setMessage(currentConfig.b?'bossWarning':'waveStarted',{wave});beep(220,150,.045,'triangle');updateUI()
 }
 function newZombie(type,inherit=null){
  const s=ZOMBIES[type],d=DIFFICULTY[gameDifficulty],hp=inherit?Math.max(12,Math.round(inherit.maxHP*.26)):Math.round(s.hp*currentConfig.hp*d.hp);
  const speed=s.speed*Math.min(1.65,1+.018*(wave-1))*d.speed;
  return {type,x:inherit?inherit.x:waypoints[0].x,y:inherit?inherit.y:waypoints[0].y,hp,maxHP:hp,index:inherit?inherit.index:1,progress:inherit?inherit.progress:0,speed,dead:false,flash:0,dir:inherit?inherit.dir:1,step:Math.random(),slowFor:0,slowFactor:1,regenDelay:0,toxinTimer:.3}
 }
-function spawn(type){zombies.push(newZombie(type));spawned++;dirty=true;if(type==='boss'||Math.random()<.09)zombieSound(type)}
+function spawn(type){zombies.push(newZombie(type));spawned++;dirty=true;if(type==='boss'||spawned===1||Math.random()<.16)zombieSound(type,'moan',type==='boss')}
 function hit(z,damage,type){
  if(z.dead)return;
  const cfg=ZOMBIES[z.type];const armor=cfg.armor&&['pistol','sniper','minigun'].includes(type)?cfg.armor:1;
@@ -851,16 +888,17 @@ function hit(z,damage,type){
    for(let i=0;i<2;i++){const child=newZombie('splitling',z);child.step=Math.random();child.speed*=i?.93:1.07;pendingZombies.push(child)}
    total+=2;spawned+=2;bursts.push({kind:'split',x:z.x,y:z.y,r:14,life:.35,max:.35})
  }
+ if(z.type==='boss'||Math.random()<.23)zombieSound(z.type,'death',z.type==='boss');
  beep(170,50,.010,'triangle')
 }
 function finish(win){
  result=win?'win':'lose';active=false;paused=false;queue=[];recordEndless();$('overlay').hidden=false;
- setMessage(win?'victoryMessage':'defeatMessage');voiceEffect(win?'winVoice':'loseVoice',{},true);beep(win?660:100,350,.05,'triangle');updateUI()
+ setMessage(win?'victoryMessage':'defeatMessage');stopZombieVoices();beep(win?660:100,350,.05,'triangle');updateUI()
 }
-function togglePause(announce=true){
+function togglePause(){
  if(menuOpen||result||!active)return;
  paused=!paused;$('overlay').hidden=!paused;setMessage(paused?'pausedMessage':'resumedMessage');
- if(paused){stopVoice();if(announce)voiceEffect('pauseVoice',{},true)}
+ if(paused)stopZombieVoices()
  updateUI()
 }
 function setSpeed(n){if(![1,2,3].includes(n)||menuOpen)return;gameSpeed=n;setMessage('speedMessage',{speed:n});updateUI()}
@@ -885,7 +923,7 @@ function moveZombie(z,dt){
    const target=waypoints[z.index];
    if(!target){
      z.dead=true;lives=Math.max(0,lives-1);beep(90,140,.045);setMessage('breachMessage');dirty=true;
-     if(gameTime-lastBreachAnnouncement>3){lastBreachAnnouncement=gameTime;voiceEffect('breachVoice',{},true)}
+     zombieSound(z.type,'moan',z.type==='boss');
      if(lives<=0)finish(false);return
    }
    const dx=target.x-z.x,dy=target.y-z.y,d=Math.hypot(dx,dy);if(dx!==0)z.dir=Math.sign(dx);
@@ -936,7 +974,7 @@ function tick(dt){
    if(!queue.length&&!zombies.length){
      active=false;bullets=[];completed=wave;recordEndless();
      const bonus=20+Math.min(wave,80)*4;coins+=bonus;if(wave===10&&gameMode==='campaign'){finish(true);return}
-     setMessage('waveDone',{wave,bonus});voiceEffect('clearVoice',{wave},true);beep(530,130,.04,'triangle');dirty=true
+     setMessage('waveDone',{wave,bonus});beep(530,130,.04,'triangle');dirty=true
    }
  }
  for(const p of particles){p.life-=dt;p.x+=p.dx*dt;p.y+=p.dy*dt}particles=particles.filter(p=>p.life>0);
@@ -1031,7 +1069,7 @@ function frame(time){
  const dt=lastTime?Math.min(.05,Math.max(0,(time-lastTime)/1000)):0;lastTime=time;
  if(menuOpen){menuTime+=dt;drawMenu()}else{
    if(!paused&&!result){let remaining=dt*gameSpeed;while(remaining>0){const step=Math.min(.025,remaining);tick(step);remaining-=step}}
-   render()
+   ambientZombieVoices();render()
  }
  requestAnimationFrame(frame)
 }
@@ -1064,14 +1102,14 @@ $('deploy').onclick=deployGame;$('start').onclick=startWave;$('pause').onclick=(
 $('restart').onclick=()=>{if((wave===0&&!towers.length)||result||confirm(tr('restartConfirm')))resetGame()};
 $('overlayAction').onclick=()=>result?resetGame():togglePause();
 $('sound').onclick=()=>{soundOn=!soundOn;saveSetting(SOUND_KEY,soundOn?'on':'off');refreshAudio();if(soundOn){initAudio();beep(550,80,.035)}};
-$('voice').onclick=()=>{voiceOn=!voiceOn;saveSetting(VOICE_KEY,voiceOn?'on':'off');refreshAudio();if(voiceOn)voiceEffect('voiceTest',{},true);else stopVoice()};
+$('zombieVoice').onclick=()=>{zombieVoiceOn=!zombieVoiceOn;saveSetting(ZOMBIE_VOICE_KEY,zombieVoiceOn?'on':'off');refreshAudio();if(zombieVoiceOn){initAudio();zombieSound('normal','moan',true)}else stopZombieVoices()};
 $('language').addEventListener('change',e=>setLanguage(e.target.value));
 document.addEventListener('keydown',e=>{
  if(e.repeat||['BUTTON','INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)||menuOpen)return;
  const key=e.key,n=Number(key);
  if(n>=1&&n<=7&&key.length===1)choose(Object.keys(TOWERS)[n-1]);else if(key==='Escape'){selected=null;inspected=null;updateUI()}else if(key===' '){e.preventDefault();active?togglePause():startWave()}
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden){stopVoice();if(!menuOpen&&active&&!paused&&!result)togglePause(false)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopZombieVoices();if(!menuOpen&&active&&!paused&&!result)togglePause()}});
 makeTerrain();buildCards();resetGame();setLanguage(language,false);openMenu(false);requestAnimationFrame(frame);
 </script>
 </body>
