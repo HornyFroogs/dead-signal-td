@@ -17,13 +17,14 @@ Playable directly in a web browser — no installation, build tools, or external
 - **Resource management:** Earn coins from defeated zombies and wave bonuses; upgrade or sell towers.
 - **Audio and visual effects:** Animated zombies, visible projectiles, pixel particles, fire bursts, and optional retro sound effects.
 - **Responsive controls:** Mouse, keyboard, and touch support.
+- **Language switcher:** Indonesian and English, with a saved preference and instant switching during gameplay.
 
 ## How to play
 
 1. Start with **150 coins** and **20 base lives**.
 2. Select a tower from the bottom panel.
 3. Click or tap an empty grass tile to build it. Towers cannot be placed on the zombie path.
-4. Press **Mulai Wave** (Start Wave) to begin the next attack.
+4. Press **Start Wave** (Mulai Wave in Indonesian) to begin the next attack.
 5. Defeat zombies to earn more coins. Select an existing tower to upgrade or sell it.
 6. Survive all ten waves to win. Every zombie that reaches the base costs one life.
 
@@ -57,7 +58,7 @@ Towers can be upgraded to level 3. Selling a tower returns 65% of the coins inve
 | Start / pause | Click the button or press Space | Tap the button |
 | Cancel selection | Press Esc | Select another tower |
 
-Use the sound button to enable or disable audio. The in-game interface is currently in Indonesian.
+Use the sound button to enable or disable audio. Use the language selector in the header to switch between Indonesian and English at any time. Your preference is saved in the browser.
 
 ## Run locally
 
