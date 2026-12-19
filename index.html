@@ -110,7 +110,7 @@ header{flex-wrap:wrap;gap:12px}
 .option-desc{font-size:11px;color:#b3c0a9;min-height:18px;line-height:1.4;margin:9px 0 0}
 .deploy-btn{background:#b3ce7d;color:#172215;border:1px solid #e2eebb;font-weight:bold;font-size:15px;letter-spacing:.7px;padding:15px 18px;box-shadow:inset 0 -4px #7e994e;min-height:52px}
 .deploy-btn:hover{background:#d0e6a2!important;color:#192313}
-.menu-footer{font-size:11px;color:#85967e;line-height:1.4}
+.menu-footer{font-size:11px;color:#85967e;line-height:1.4}.asset-link{color:#b5cc8f;text-decoration:underline;text-underline-offset:3px;font-size:11px;align-self:flex-start}.asset-link:hover{color:#e3f0bf}
 .mode-line{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:11px;color:#9fab98;margin:-4px 1px 9px}
 .mode-line span:first-child{color:var(--green);font-weight:bold}
 .layout{grid-template-columns:minmax(0,1fr) 278px}
@@ -151,7 +151,7 @@ header{flex-wrap:wrap;gap:12px}
 <body>
 <main class="shell" id="shell" data-inspected="false">
 <header>
-  <div class="identity"><div class="mark"><canvas id="logo" width="32" height="32" aria-hidden="true"></canvas></div><div><h1>DEAD SIGNAL<span class="version"> 2.0</span></h1><div class="sub" data-i18n="subtitle">Zombie Tower Defense • Malam terakhir</div></div></div>
+  <div class="identity"><div class="mark"><canvas id="logo" width="40" height="40" aria-hidden="true"></canvas></div><div><h1>DEAD SIGNAL<span class="version"> 2.0</span></h1><div class="sub" data-i18n="subtitle">Zombie Tower Defense • Malam terakhir</div></div></div>
   <div class="header-actions">
     <select id="language" class="language" aria-label="Bahasa / Language"><option value="id">ID · Indonesia</option><option value="en">EN · English</option></select>
     <button id="sound" class="sound" aria-pressed="true">♫ SUARA ON</button>
@@ -159,7 +159,7 @@ header{flex-wrap:wrap;gap:12px}
   </div>
 </header>
 <section id="menuScreen" class="menu-screen" data-i18n-label="mainMenuLabel" aria-label="Menu utama">
-  <canvas id="menuCanvas" width="384" height="256" aria-hidden="true"></canvas>
+  <canvas id="menuCanvas" width="768" height="512" aria-hidden="true"></canvas>
   <div class="menu-content">
     <div class="menu-kicker"><span class="signal-dot"></span><span data-i18n="signalDetected">Sinyal darurat terdeteksi</span></div>
     <h2 class="menu-title">DEAD<br>SIGNAL</h2>
@@ -177,6 +177,7 @@ header{flex-wrap:wrap;gap:12px}
     </div>
     <button class="deploy-btn" id="deploy" data-i18n="deploy">▶ MULAI PERMAINAN</button>
     <div id="menuFooter" class="menu-footer" data-i18n="menuFooter">7 tower • 8 jenis zombie • kampanye atau endless survival</div>
+    <a class="asset-link" href="./asset-lab.html" data-i18n="assetLabLink">Lihat aset senjata &amp; zombie</a>
   </div>
 </section>
 <div id="gameScreen" hidden>
@@ -190,7 +191,7 @@ header{flex-wrap:wrap;gap:12px}
   <section class="battle" data-i18n-label="battleLabel" aria-label="Peta pertempuran">
     <div class="mapbar"><span>◀ <strong data-i18n="gate">GERBANG</strong></span><span data-i18n="sector">SEKTOR 01 / 12×8</span><span><strong data-i18n="base">MARKAS</strong> ➜</span></div>
     <div class="mapwrap">
-      <canvas id="map" width="384" height="256" tabindex="0" data-i18n-label="mapLabel"></canvas>
+      <canvas id="map" width="768" height="512" tabindex="0" data-i18n-label="mapLabel"></canvas>
       <div id="overlay" class="overlay" hidden><div class="overlay-inner"><h2 id="overlayTitle"></h2><p id="overlayText"></p><button id="overlayAction"></button></div></div>
     </div>
   </section>
@@ -271,7 +272,9 @@ const waypoints=[{x:-16,y:80},...ROUTE.map(([x,y])=>({x:x*TILE+16,y:y*TILE+16}))
 const $=id=>document.getElementById(id);
 const canvas=$('map'),ctx=canvas.getContext('2d'),menuCanvas=$('menuCanvas'),menuCtx=menuCanvas.getContext('2d');
 const terrain=document.createElement('canvas');terrain.width=W;terrain.height=H;
-const bg=terrain.getContext('2d');ctx.imageSmoothingEnabled=false;menuCtx.imageSmoothingEnabled=false;
+const bg=terrain.getContext('2d');
+// Twice-resolution backing canvas keeps all 40px asset detail; gameplay stays 384×256.
+ctx.scale(2,2);menuCtx.scale(2,2);ctx.imageSmoothingEnabled=false;menuCtx.imageSmoothingEnabled=false;
 let mode='campaign',difficulty='normal',gameMode='campaign',gameDifficulty='normal',menuOpen=true,gameSpeed=1;
 let coins,lives,maxLives,wave,completed,active,paused,result,selected,inspected,hover,towers,zombies,pendingZombies,bullets,particles,bursts,queue,spawnTimer,total,spawned,killed,gameTime,currentConfig,lastTime=0,menuTime=0,dirty=false,lastInspectRefresh=0;
 let soundOn=true,zombieVoiceOn=true,audio,zombieSource=null,nextZombieVoiceAt=0;
@@ -382,6 +385,7 @@ const TEXT={
     "hardDesc": "160 koin · 15 nyawa · musuh lebih kuat dan cepat.",
     "deploy": "▶ MULAI PERMAINAN",
     "menuFooter": "7 tower • 8 jenis zombie • kampanye atau endless survival",
+    "assetLabLink": "Lihat aset senjata & zombie",
     "menuBack": "☰ MENU",
     "menuConfirm": "Kembali ke menu? Progres permainan saat ini akan hilang.",
     "speedLabel": "KECEPATAN",
@@ -532,6 +536,7 @@ const TEXT={
     "hardDesc": "160 coins · 15 lives · tougher and faster enemies.",
     "deploy": "▶ START GAME",
     "menuFooter": "7 towers • 8 zombie types • campaign or endless survival",
+    "assetLabLink": "Explore weapon & zombie assets",
     "menuBack": "☰ MENU",
     "menuConfirm": "Return to the menu? Current game progress will be lost.",
     "speedLabel": "GAME SPEED",
@@ -645,68 +650,253 @@ function makeTerrain(){
   rect(bg,368,135,16,19,'#29392c');rect(bg,371,136,13,16,'#15261a');rect(bg,367,137,2,14,'#a1b96b');rect(bg,370,126,3,2,'#d8c37c');
   rect(bg,363,128,21,2,'#899087');rect(bg,363,157,21,3,'#26362b');
 }
+
+// ===== Original 40×40 Asset Lab sprites (embedded; no image downloads) =====
+const SpriteArt=(()=>{
+// DEAD SIGNAL / Original code-drawn, transparent, 40 x 40 pixel sprites.
+// Atlas columns are the types below; rows are idle/action or walk A/B.
+const SIZE=40;
+const OUT='#131b19', RUBBER='#26332e', STEEL='#596b65', STEEL_L='#9aaca0', STEEL_H='#cbd3ba', STEEL_D='#384a43', BRASS='#b79a5b', BRASS_H='#e1c380';
+const rgbCache={};
+function rgba(hex){return rgbCache[hex]||(rgbCache[hex]=[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16),255])}
+function sprite(){
+ const pixels=new Uint8ClampedArray(SIZE*SIZE*4);
+ const px=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&x<SIZE&&y>=0&&y<SIZE)pixels.set(rgba(c),(y*SIZE+x)*4)};
+ const rect=(x,y,w,h,c)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)px(i,j,c)};
+ const poly=(p,c)=>{const ymin=Math.floor(Math.min(...p.map(v=>v[1]))),ymax=Math.ceil(Math.max(...p.map(v=>v[1])));for(let y=ymin;y<ymax;y++){let xs=[];let yy=y+.5;
+   for(let i=0,j=p.length-1;i<p.length;j=i++){let [ax,ay]=p[i],[bx,by]=p[j];if((ay>yy)!==(by>yy))xs.push(ax+(yy-ay)*(bx-ax)/(by-ay))}
+   xs.sort((a,b)=>a-b);for(let k=0;k+1<xs.length;k+=2)for(let x=Math.ceil(xs[k]-.5);x<xs[k+1]-.5;x++)px(x,y,c)
+ }};
+ const line=(x1,y1,x2,y2,c)=>{let dx=Math.abs(x2-x1),sx=x1<x2?1:-1,dy=-Math.abs(y2-y1),sy=y1<y2?1:-1,e=dx+dy;while(true){px(x1,y1,c);if(x1===x2&&y1===y2)break;let e2=2*e;if(e2>=dy){e+=dy;x1+=sx}if(e2<=dx){e+=dx;y1+=sy}}};
+ return {pixels,px,rect,poly,line}
+}
+function drawWeaponSprite(type,frame=0){
+ const s=sprite(),{px:p,rect:r,poly:v,line:l}=s;
+ // Riveted, isometric base: a shared visual language for all seven tower types.
+ v([[5,25],[12,19],[28,19],[35,25],[35,32],[28,37],[12,37],[5,32]],OUT);
+ v([[6,25],[13,20],[27,20],[34,25],[27,31],[13,31]],'#45574b');
+ v([[6,26],[13,32],[27,32],[34,26],[34,31],[27,36],[13,36],[6,31]],'#2d3b33');
+ v([[8,25],[13,21],[27,21],[32,25],[27,29],[13,29]],'#667960');
+ l(8,25,13,21,'#8d9f7f');l(13,21,26,21,'#8d9f7f');
+ l(14,33,26,33,'#566854');l(14,35,26,35,'#18251e');
+ for(const [x,y] of [[10,25],[29,25],[15,28],[25,28]]){r(x,y,2,2,'#29372c');p(x,y,BRASS_H)}
+ const steelGun=(x,y,w,h,fill=STEEL)=>{r(x-1,y-1,w+2,h+2,OUT);r(x,y,w,h,fill);r(x,y,w,1,STEEL_L);r(x,y+h-1,w,1,STEEL_D)};
+ const pedestal=()=>{v([[14,21],[16,17],[24,17],[26,21],[25,28],[15,28]],OUT);v([[16,20],[24,20],[24,26],[16,26]],STEEL_D);r(19,21,3,5,STEEL);r(15,26,10,2,STEEL_L)};
+ const spark=(x,y)=>{v([[x,y-2],[x+3,y-1],[x+4,y+1],[x+3,y+3],[x,y+2],[x+1,y]],'#e69d4e');r(x,y,3,2,'#fff0bc')};
+ if(type==='pistol'||type==='sniper'||type==='minigun'){
+  pedestal();
+  if(type==='pistol'){
+   // Compact sentry handgun, visible grip, magazine and slide.
+   v([[12,12],[25,12],[28,17],[24,23],[12,23],[9,19],[9,15]],OUT);
+   v([[11,14],[24,13],[25,19],[21,22],[11,20]],'#687c55');r(11,14,11,2,'#a1b38a');r(12,18,3,3,'#43543e');
+   v([[17,17],[22,17],[21,24],[18,24]],'#29352e');r(18,20,2,3,BRASS);
+   steelGun(20-(frame?1:0),13,10,5);r(28-(frame?1:0),12,3,7,OUT);r(29-(frame?1:0),13,2,5,STEEL_L);
+   r(18,12,3,2,STEEL_H);r(13,16,2,2,'#dbce8d');if(frame)spark(32,14)
+  }else if(type==='sniper'){
+   // Long barrel and scope, slim body and stock.
+   v([[7,17],[12,12],[21,12],[25,15],[24,20],[19,22],[8,22]],OUT);
+   v([[8,17],[13,14],[21,14],[23,17],[19,20],[8,20]],'#68796e');
+   r(9,17,3,2,STEEL_D);r(14,15,6,2,STEEL_L);
+   steelGun(20-(frame?1:0),14,15,3);
+   r(31-(frame?1:0),12,4,7,OUT);r(32-(frame?1:0),13,2,5,STEEL_L);r(35-(frame?1:0),14,2,3,OUT);
+   r(13,8,12,5,OUT);r(14,9,10,3,'#51686b');r(15,9,6,1,'#afc2bd');r(22,9,2,3,'#70c2d3');r(16,13,2,2,OUT);r(21,13,2,2,OUT);
+   r(15,19,3,5,STEEL_D);if(frame)spark(36,14)
+  }else{
+   // Feed drum, six-barrel cluster and ammunition belt.
+   v([[8,12],[13,9],[22,9],[27,14],[27,22],[22,25],[12,25],[8,21]],OUT);
+   v([[10,13],[14,11],[21,11],[25,15],[25,21],[21,23],[13,23],[10,20]],'#7c7b4f');r(13,12,8,2,'#c0ba77');r(11,17,3,4,'#535b3e');
+   r(13,24,7,3,OUT);for(let x=14;x<20;x+=2)r(x,24,1,2,BRASS_H);
+   r(22,11,13,12,OUT);r(23,12,12,10,STEEL_D);for(let y=13;y<=19;y+=3){r(24,y,10,2,STEEL_L);r(24,y+1,10,1,STEEL)}
+   r(28,11,2,12,OUT);r(29,12,1,10,STEEL);r(34,11,3,12,OUT);r(35,12,1,10,STEEL_H);
+   if(frame){spark(36,15);r(36,18,3,2,'#ffdc88')}
+  }
+ }else if(type==='fire'){
+  // Flame emitter: vent grille, pilot lamps and orange animated plume.
+  v([[9,19],[14,14],[26,14],[31,19],[31,28],[26,32],[14,32],[9,28]],OUT);
+  v([[10,20],[15,16],[25,16],[30,20],[25,25],[15,25]],'#9a7751');
+  v([[10,22],[15,26],[25,26],[30,22],[30,27],[25,30],[15,30],[10,27]],'#514438');
+  v([[14,20],[18,17],[24,17],[27,20],[24,24],[17,24]],OUT);
+  for(let x=16;x<27;x+=3){l(x,18,x-2,23,frame?'#eea252':'#a76242');p(x,18,BRASS_H)}
+  r(14,27,2,2,'#ed6a42');r(24,27,2,2,'#ed6a42');
+  if(frame){v([[16,21],[13,14],[16,15],[16,8],[20,12],[23,4],[25,13],[29,10],[28,17],[25,22]],'#b94b32');
+    v([[17,21],[17,15],[20,16],[23,9],[24,16],[27,13],[25,21]],'#f18a47');
+    v([[19,21],[19,17],[22,13],[23,18],[24,21]],'#ffdb91')}
+  else{v([[19,21],[18,17],[21,13],[23,18],[22,21]],'#df763c');r(20,18,2,3,'#f6d77c')}
+ }else if(type==='frost'){
+  // Cryogenic crystal core in a reinforced mechanical cradle.
+  pedestal();v([[10,18],[15,13],[25,13],[30,18],[29,25],[25,28],[15,28],[11,25]],OUT);
+  v([[11,19],[16,15],[24,15],[28,19],[26,25],[14,25]],'#365d70');
+  v([[15,21],[12,13],[16,8],[18,14],[20,3],[25,12],[28,8],[29,16],[25,23],[19,26]],'#254351');
+  v([[16,20],[14,13],[16,10],[19,17],[21,5],[24,13],[28,10],[27,18],[24,22],[19,24]],frame?'#76dcf0':'#4aacc7');
+  v([[19,20],[21,5],[24,13],[22,22]],'#c2f2f2');v([[16,13],[19,17],[19,23],[16,20]],'#9cdbed');v([[24,13],[28,10],[27,18],[24,21]],'#63accb');
+  r(12,24,3,2,STEEL_L);r(26,24,3,2,STEEL_L);r(17,26,6,1,'#9cecf5');
+  if(frame){for(const [x,y] of [[7,10],[11,5],[30,5],[33,15],[7,18]]){r(x-1,y,3,1,'#b4f5ff');r(x,y-1,1,3,'#d3f5ff')}}
+ }else if(type==='tesla'){
+  // Porcelain coil, copper rings and violet arc emitter.
+  pedestal();v([[13,23],[16,10],[24,10],[27,23],[25,28],[15,28]],OUT);
+  r(17,9,6,16,'#535165');r(19,9,2,16,'#b2a3c9');
+  for(let y=12;y<=23;y+=4){v([[12,y],[16,y-2],[24,y-2],[28,y],[24,y+2],[16,y+2]],OUT);v([[13,y],[16,y-1],[24,y-1],[27,y],[24,y+1],[16,y+1]],'#ad86a6');r(17,y-1,6,1,'#e0bdd3')}
+  v([[13,7],[16,3],[24,3],[27,7],[24,11],[16,11]],OUT);v([[14,7],[17,4],[23,4],[26,7],[23,10],[17,10]],'#b79add');r(17,5,5,2,'#f0dfff');
+  r(15,26,10,2,'#7e7294');
+  if(frame){for(const pts of [[[18,5],[10,6],[12,10],[5,11]],[[24,5],[31,5],[29,10],[36,12]],[[25,9],[33,15],[29,17],[35,21]]])for(let i=1;i<pts.length;i++)l(...pts[i-1],...pts[i],'#d5adff');r(19,5,3,3,'#fff3ff')}
+ }else if(type==='mortar'){
+  // Short heavy angled barrel, copper recoil spring and reinforced platform.
+  v([[11,19],[17,13],[23,13],[29,18],[29,28],[24,31],[12,30]],OUT);v([[12,20],[18,15],[22,15],[28,19],[27,27],[22,29],[13,28]],'#756a50');
+  r(12,23,4,4,'#aaa082');r(24,23,3,4,'#4e594e');r(16,27,8,2,STEEL_L);
+  const o=frame?2:0;
+  v([[13,17+o],[23,6+o],[29,6+o],[34,12+o],[33,16+o],[22,26+o],[14,23+o]],OUT);
+  v([[14,17+o],[24,8+o],[29,8+o],[32,12+o],[31,15+o],[21,24+o],[15,22+o]],'#77877d');
+  v([[15,17+o],[24,9+o],[27,11+o],[20,19+o],[15,21+o]],'#a6b3a1');
+  v([[24,5+o],[29,4+o],[35,10+o],[35,15+o],[31,18+o],[24,13+o]],OUT);
+  v([[25,6+o],[29,5+o],[34,10+o],[34,14+o],[31,16+o],[25,12+o]],STEEL_L);
+  v([[27,7+o],[29,7+o],[32,10+o],[32,14+o],[29,13+o],[27,11+o]],'#19241f');
+  l(16,19+o,20,23+o,BRASS_H);l(18,17+o,22,21+o,BRASS_H);
+  if(frame){v([[31,7],[31,2],[34,3],[37,0],[37,5],[40,7],[35,10]],'#e6a05d');r(34,5,3,3,'#fff3be')}
+ }
+ return s.pixels
+}
+const monsterPalettes={
+ normal:['#748d55','#a3b775','#455c3e','#5f6f60','#87927a','#34453c','#b95049'],
+ fast:['#b2a063','#d2bd81','#746543','#875942','#b57b54','#563d36','#e49756'],
+ tank:['#72967e','#a4c3a0','#3f6655','#455c6b','#758b92','#2f3d4b','#d38169'],
+ armored:['#849d74','#b4c29b','#526c59','#525f6b','#94a7aa','#313e49','#e98455'],
+ toxic:['#8eb24e','#b7d86b','#527c3f','#435c47','#729354','#2b4934','#d1f57c'],
+ regen:['#5d9d83','#97d9ab','#326a60','#426965','#6d9d84','#2b4848','#b5efb7'],
+ splitter:['#987bae','#c9a6ce','#64526f','#6a5279','#9678a5','#4b3d59','#f2a8c5'],
+ splitling:['#a787bd','#d4adde','#625275','#795887','#ab8bbd','#4b3d59','#f2b1cf'],
+ boss:['#ac6158','#d98f77','#79433d','#743f3e','#ab6255','#4d2e32','#ff876b']
+};
+function drawZombieSprite(type,frame=0){
+ const s=sprite(),{px:p,rect:r,poly:v,line:l}=s;
+ const [skin,high,shade,cloth,clothHi,clothD,eye]=monsterPalettes[type];
+ let big=type==='tank'||type==='boss',boss=type==='boss',small=type==='splitling',fast=type==='fast';
+ // Draw at body-relative coordinates, varying each enemy's silhouette and proportions.
+ const cx=20,feet=37,w=big?(boss?8:7):small?4:fast?4:5;
+ const headY=boss?3:big?5:small?15:fast?8:7,headH=boss?13:big?12:small?9:11;
+ const shoulder=headY+headH-1,hip=small?30:big?28:27;
+ const stride=frame?1:-1,lean=fast?3:small?2:1;
+ const hX=cx+lean;
+ // Rear arm; rear leg then foreground leg, separated by a changing stride.
+ v([[cx-w,shoulder],[cx-w-4,shoulder+2],[cx-w-4-stride,shoulder+9],[cx-w-stride,shoulder+10],[cx-w+2,shoulder+5]],OUT);
+ v([[cx-w,shoulder+1],[cx-w-3,shoulder+3],[cx-w-3-stride,shoulder+8],[cx-w-stride,shoulder+8],[cx-w+1,shoulder+4]],shade);
+ const leg=(x,offset,back)=>{let foot=x+offset;v([[x-3,hip-1],[x+3,hip-1],[foot+2,feet-3],[foot+5,feet-3],[foot+5,feet],[foot-3,feet],[foot-4,feet-2]],OUT);
+  v([[x-2,hip],[x+2,hip],[foot+1,feet-4],[foot-2,feet-4]],back?clothD:'#4e5550');r(foot-2,feet-3,6,1,back?'#3b4942':'#82867a');r(foot-2,feet-2,6,1,'#34423b')};
+ leg(cx-3,fast?stride*4:stride*2,true);leg(cx+3,fast?-stride*4:-stride*2,false);
+ // Chemical tank on the toxic zombie's back, silhouette beyond the shoulders.
+ if(type==='toxic'){v([[cx-w-5,shoulder],[cx-w-2,shoulder-2],[cx-w+1,shoulder],[cx-w+1,hip-1],[cx-w-5,hip-1]],OUT);r(cx-w-4,shoulder+1,4,hip-shoulder-2,'#4d6c3d');r(cx-w-3,shoulder+2,2,5,'#c4e87c');r(cx-w-4,shoulder+1,4,1,'#8baf65');r(cx-w-3,hip-3,2,1,'#d2e992')}
+ // Jagged shirt and ribs.
+ v([[cx-w-2,shoulder],[cx+w,shoulder-1],[cx+w+3,shoulder+4],[cx+w-1,hip-1],[cx+w,hip+2],[cx+1,hip],[cx-3,hip+2],[cx-w,hip],[cx-w-2,shoulder+5]],OUT);
+ v([[cx-w-1,shoulder+1],[cx+w-1,shoulder],[cx+w+1,shoulder+4],[cx+w-1,hip],[cx+1,hip-1],[cx-3,hip+1],[cx-w+1,hip]],cloth);
+ v([[cx-w-1,shoulder+1],[cx-2,shoulder+1],[cx-2,hip-1],[cx-w+1,hip]],clothHi);
+ l(cx+2,shoulder+3,cx+4,hip-2,clothD);r(cx-2,hip-2,4,2,'#824941');r(cx-1,hip-3,2,2,'#c0785e');
+ // Fractures / identifying details on the torso.
+ if(type==='normal'){r(cx-4,shoulder+4,3,2,'#b6ad83');r(cx-3,shoulder+6,1,3,'#aa5a4d')}
+ if(fast){r(cx-3,shoulder+4,6,1,'#d7aa60');r(cx+1,shoulder+5,2,4,'#623c30')}
+ if(big){v([[cx-w-3,shoulder],[cx-w-1,shoulder-2],[cx-w+5,shoulder-1],[cx-w+5,shoulder+5],[cx-w-3,shoulder+6]],OUT);v([[cx-w-2,shoulder],[cx-w-1,shoulder-1],[cx-w+4,shoulder],[cx-w+4,shoulder+4],[cx-w-2,shoulder+5]],skin);r(cx-w-1,shoulder,4,2,high);r(cx-w,shoulder,5,5,clothD);r(cx+w-4,shoulder,5,5,clothD);r(cx-w+1,shoulder+1,3,2,clothHi);r(cx+1,shoulder+5,5,2,skin);r(cx+1,shoulder+8,4,2,shade)}
+ if(type==='armored'){
+   v([[cx-7,shoulder],[cx+6,shoulder],[cx+7,hip],[cx-6,hip]],'#273740');
+   v([[cx-6,shoulder+1],[cx+5,shoulder+1],[cx+5,hip-1],[cx-5,hip-1]],'#536771');r(cx-4,shoulder+2,8,2,'#a7b3b4');r(cx-4,shoulder+6,8,1,'#9caeaf');r(cx-1,shoulder+3,2,hip-shoulder-3,'#384b55');r(cx-7,shoulder+1,2,5,'#a0acac');
+ }
+ if(type==='toxic'){
+   for(const [x,y] of [[cx-w,shoulder+3],[cx+2,shoulder+1],[cx+1,hip-4]]){r(x-1,y-1,5,5,'#354c2d');r(x,y,3,3,'#9fc95b');p(x,y,'#ddf38a')}
+ }
+ if(type==='regen'){r(cx-2,shoulder+2,5,2,'#a4eac0');r(cx,shoulder,2,6,'#a4eac0');l(cx+2,shoulder+8,cx+3,hip-1,'#65b59a')}
+ if(type==='splitter'){r(cx-5,shoulder+1,2,hip-shoulder-1,'#c8a6cf');r(cx+3,shoulder+1,2,hip-shoulder-1,'#c8a6cf');l(cx,shoulder+2,cx+1,hip-1,'#34283f')}
+ // Bent foreground arm with stretched fingers. Heavy enemies have thicker arms.
+ const ax=cx+w-2,ay=shoulder+2,reach=fast?7:big?5:small?4:6,armH=big?6:4,sy=frame?1:-1;
+ v([[ax-1,ay-1],[ax+4,ay-1],[ax+5,ay+sy],[ax+reach+4,ay+sy],[ax+reach+4,ay+armH+sy],[ax+3,ay+armH+sy],[ax-1,ay+armH]],OUT);
+ v([[ax,ay],[ax+3,ay],[ax+4,ay+sy+1],[ax+reach+3,ay+sy+1],[ax+reach+3,ay+sy+armH-1],[ax+2,ay+armH-1],[ax,ay+armH-1]],skin);
+ l(ax+3,ay+sy+1,ax+reach+2,ay+sy+1,high);p(ax+reach+2,ay+sy+armH-1,shade);
+ if(type==='armored'){r(ax,ay,4,armH,'#8c9fa3');r(ax,ay,3,1,'#c4cdca');r(ax+1,ay+armH-1,3,1,'#475960')}
+ if(big){r(ax,ay-1,4,3,clothD);r(ax,ay-1,3,1,clothHi)}
+ // Skull/jaw silhouette with facial lighting; one bright infected eye.
+ const hw=big?(boss?7:6):small?4:5;
+ v([[hX-hw,headY+2],[hX-hw+3,headY],[hX+hw-2,headY],[hX+hw+1,headY+3],[hX+hw+2,headY+6],[hX+hw,headY+7],[hX+hw,headY+headH-2],[hX+hw-3,headY+headH],[hX-hw+1,headY+headH],[hX-hw,headY+headH-3]],OUT);
+ v([[hX-hw+1,headY+3],[hX-hw+3,headY+1],[hX+hw-2,headY+1],[hX+hw,headY+3],[hX+hw+1,headY+6],[hX+hw-1,headY+7],[hX+hw-1,headY+headH-2],[hX+hw-3,headY+headH-1],[hX-hw+2,headY+headH-1],[hX-hw+1,headY+headH-3]],skin);
+ r(hX-hw+2,headY+2,hw+1,2,high);r(hX-hw+1,headY+4,2,headH-5,shade);
+ r(hX+hw-4,headY+4,4,3,OUT);r(hX+hw-3,headY+4,2,2,eye);p(hX+hw-2,headY+4,'#ffe2ba');
+ r(hX+hw-3,headY+headH-4,3,2,'#382724');p(hX+hw-2,headY+headH-4,'#c7c69b');
+ r(hX+hw-5,headY+headH-2,2,1,'#a34d43');
+ if(type==='normal'){r(hX-hw+1,headY,7,2,'#334434');r(hX-hw+1,headY+2,2,2,'#334434')}
+ if(fast){v([[hX-hw,headY+3],[hX-hw-2,headY],[hX+hw-2,headY],[hX+hw,headY+2]],'#9c623d');r(hX-hw+1,headY+1,5,1,'#d29956')}
+ if(type==='tank'){r(hX-hw+1,headY+1,hw+3,2,'#436659');r(hX-hw+2,headY+3,2,2,'#d4aa88')}
+ if(type==='armored'){v([[hX-hw-1,headY+4],[hX-hw-1,headY+1],[hX-hw+2,headY-1],[hX+hw,headY-1],[hX+hw+2,headY+3],[hX+hw+2,headY+4]],OUT);v([[hX-hw,headY+3],[hX-hw,headY+1],[hX-hw+2,headY],[hX+hw-1,headY],[hX+hw+1,headY+3]],'#81939c');r(hX-hw+2,headY,6,1,'#b8c6c5');r(hX-hw+1,headY+4,2,5,'#596c75')}
+ if(type==='toxic'){r(hX-hw+1,headY+1,3,3,'#d6e87e');p(hX-hw+1,headY+1,'#f1efaa');if(frame){p(hX-8,headY-1,'#a9d363');p(hX+5,headY-3,'#b8e87b')}}
+ if(type==='regen'){l(hX-hw+2,headY+4,hX-hw+3,headY+7,'#b7eac2');r(hX-hw+2,headY+2,2,2,'#a6e1b1');if(frame)p(hX+hw+3,headY-2,'#bdf2ca')}
+ if(type==='splitter'){ // Second mutated growth on the rear shoulder.
+   v([[hX-hw-5,headY+3],[hX-hw-3,headY+1],[hX-hw+1,headY+1],[hX-hw+2,headY+4],[hX-hw+1,headY+9],[hX-hw-3,headY+10],[hX-hw-5,headY+7]],OUT);
+   r(hX-hw-4,headY+3,5,5,shade);r(hX-hw-4,headY+3,3,1,high);p(hX-hw-1,headY+5,eye);r(hX-hw-2,headY+7,2,1,OUT);
+   v([[hX-hw,headY+2],[hX-hw-2,headY-2],[hX-hw+1,headY-1],[hX-hw+3,headY+2]],'#6c4d83');v([[hX+1,headY+1],[hX+2,headY-3],[hX+4,headY-2],[hX+5,headY+1]],'#d5b3df');l(hX,headY+1,hX+1,headY+4,'#554064')}
+ if(boss){
+   // Mutated brute with bone spikes, a scarred face and crimson shoulder armor.
+   v([[hX-hw,headY+2],[hX-hw-2,0],[hX-hw+2,1],[hX-hw+4,headY+3]],'#d2b293');
+   v([[hX+1,headY+1],[hX+4,0],[hX+7,0],[hX+6,headY+4]],'#d2b293');
+   l(hX-hw+1,headY+4,hX-1,headY+8,'#683a36');r(hX+hw-5,headY+4,4,1,'#f89b6a');
+   v([[cx-w-2,shoulder+2],[cx-w-3,shoulder-4],[cx-w,shoulder-2],[cx-w+3,shoulder+1]],'#9b6e59');
+   v([[cx+w-2,shoulder+2],[cx+w,shoulder-4],[cx+w+3,shoulder+1]],'#9b6e59');
+   r(cx-2,shoulder+4,4,2,'#e18c75');r(cx-1,shoulder+6,2,4,'#aa4945');
+ }
+ return s.pixels
+}
+
+return {size:SIZE,weapon:drawWeaponSprite,zombie:drawZombieSprite};
+})();
+const spriteCache=new Map();
+function cachedSprite(group,type,frame=0,effect='normal'){
+ const key=[group,type,frame,effect].join(':');if(spriteCache.has(key))return spriteCache.get(key);
+ const source=group==='weapon'?SpriteArt.weapon(type,frame):SpriteArt.zombie(type,frame);
+ const image=document.createElement('canvas');image.width=image.height=SpriteArt.size;
+ const g=image.getContext('2d'),data=g.createImageData(SpriteArt.size,SpriteArt.size);
+ data.data.set(source);
+ // Precompute status flashes/color variants, keeping transparent pixels untouched.
+ if(effect!=='normal'){
+   const tint=effect==='hit'?[249,237,210,.77]:effect==='ice'?[125,209,239,.43]:[192,126,214,.48];
+   for(let i=0;i<data.data.length;i+=4)if(data.data[i+3])for(let ch=0;ch<3;ch++)data.data[i+ch]=Math.round(data.data[i+ch]*(1-tint[3])+tint[ch]*tint[3]);
+ }
+ g.putImageData(data,0,0);
+ let top=0;while(top<SpriteArt.size&&!source.slice(top*SpriteArt.size*4,(top+1)*SpriteArt.size*4).some((v,i)=>i%4===3&&v))top++;
+ const item={image,top};spriteCache.set(key,item);return item
+}
+function prewarmSprites(){
+ for(const type of Object.keys(TOWERS))for(let frame=0;frame<2;frame++)for(const fx of ['normal','disabled'])cachedSprite('weapon',type,frame,fx);
+ for(const type of Object.keys(ZOMBIES))for(let frame=0;frame<2;frame++)for(const fx of ['normal','ice','hit'])cachedSprite('zombie',type,frame,fx);
+}
+// World-space dimensions keep both tower footprint and health bars clear on a 32px tile.
+const ZOMBIE_SIZE=36,TOWER_SIZE=34,ZOMBIE_ORIGIN_Y=24,TOWER_ORIGIN_Y=20;
+function paintSprite(c,asset,x,y,size,originY,flip=false){
+ c.save();c.translate(Math.round(x),Math.round(y));c.imageSmoothingEnabled=false;
+ if(flip)c.scale(-1,1);
+ c.drawImage(asset.image,-Math.round(size/2),-originY,size,size);c.restore()
+}
+function zombieFrame(z){return Math.floor(gameTime*(z.type==='fast'||z.type==='splitling'?8:z.type==='boss'||z.type==='tank'?3.5:5)+z.step*2)%2}
 function drawZombie(c,x,y,type,step=0,flash=false,dir=1,slowed=false){
- const z=ZOMBIES[type],tank=type==='tank',boss=type==='boss',fast=type==='fast'||type==='splitling';
- c.save();c.translate(Math.round(x),Math.round(y));if(dir<0)c.scale(-1,1);
- if(tank)c.scale(1.15,1.15);if(boss)c.scale(1.48,1.48);if(type==='splitling')c.scale(.65,.65);
- let skin=flash?'#f6ead7':slowed?'#91c7da':z.skin,shirt=flash?'#e0d1b9':z.shirt;
- rect(c,-8,6,17,3,'#151d18');rect(c,-6,1,5,7,'#28332b');rect(c,1,1,5,7,'#323d2d');
- rect(c,-7,step?7:5,6,3,'#151d19');rect(c,1,step?5:7,6,3,'#151d19');
- rect(c,-7,-5,14,9,'#202d26');rect(c,-6,-5,12,8,shirt);rect(c,-5,-4,3,7,'#849479');
- rect(c,0,1,4,2,'#713e3b');rect(c,-9,-5+(step?1:0),4,7,skin);rect(c,4,-4-(step?1:0),8,4,skin);rect(c,10,-4-(step?1:0),2,3,'#4b6743');
- rect(c,-6,-14,12,11,'#18231c');rect(c,-5,-13,10,9,skin);rect(c,-5,-13,10,2,'#475e3f');rect(c,-3,-11,2,2,'#b1c981');rect(c,2,-10,2,2,'#e04e45');rect(c,-2,-7,6,2,'#263328');rect(c,3,-7,2,3,'#8f3d3b');
- if(fast)rect(c,-7,-14,8,2,'#9c6a3b');
- if(tank||boss){rect(c,-8,-6,5,5,'#34453d');rect(c,4,-6,5,5,'#384b42')}
- if(type==='armored'){rect(c,-7,-15,14,5,'#303b43');rect(c,-5,-15,10,2,'#a5b6bd');rect(c,-7,-7,14,8,'#49545e');rect(c,-5,-6,10,2,'#889aa5');rect(c,-1,-4,2,5,'#c1cdd0');rect(c,5,-3,6,7,'#4e5d69');rect(c,6,-2,4,5,'#a5b6b9')}
- if(type==='toxic'){rect(c,-9,-7,3,6,'#b4d371');rect(c,6,-9,3,6,'#8bcc58');rect(c,-3,-9,6,3,'#395b38');rect(c,-1,-8,2,1,'#adf77c');rect(c,-1,step?-17:-19,2,2,'#97d463')}
- if(type==='regen'){rect(c,-2,-5,4,8,'#40665d');rect(c,-3,-3,6,3,'#9ff0b6');rect(c,-1,-5,2,7,'#9ff0b6');if(step)rect(c,6,-16,2,3,'#68e59d')}
- if(type==='splitter'){rect(c,-8,-5,5,7,'#655071');rect(c,4,-6,5,8,'#655071');rect(c,-1,-13,2,7,'#544260');rect(c,-6,-15,3,3,'#d0add7');rect(c,3,-15,3,3,'#d0add7')}
- if(boss){rect(c,-7,-16,3,4,'#d1ad82');rect(c,4,-16,3,4,'#d1ad82');rect(c,-5,-14,10,2,'#572e2c')}
- c.restore()
+ const asset=cachedSprite('zombie',type,step?1:0,flash?'hit':slowed?'ice':'normal');
+ paintSprite(c,asset,x,y,ZOMBIE_SIZE,ZOMBIE_ORIGIN_Y,dir<0)
 }
 function drawTower(c,x,y,type,level=1,angle=0,flash=0,disabled=false){
- c.save();c.translate(Math.round(x),Math.round(y));
- rect(c,-13,-11,26,25,'#13231a');rect(c,-12,-12,24,24,'#526346');rect(c,-10,-10,20,20,'#384b39');
- for(const [a,b] of [[-10,-10],[8,-10],[-10,8],[8,8]])rect(c,a,b,2,2,'#8d9971');
- if(type==='fire'){
-   rect(c,-9,-8,18,16,'#252d25');rect(c,-8,-7,16,14,'#625449');rect(c,-5,-5,10,10,'#282c25');
-   for(let i=-6;i<=6;i+=4)rect(c,i,-5,2,10,'#a85b3b');
-   rect(c,-3,-4,6,8,flash?'#ffb356':'#713c30');rect(c,-2,-4,4,3,'#ec7c40');rect(c,-1,-6,2,5,'#f5c57b')
- }else if(type==='frost'){
-   rect(c,-8,-7,16,15,'#24414a');rect(c,-6,-6,12,12,'#457e94');rect(c,-2,-11,4,20,'#a5e3f0');rect(c,-10,-2,20,4,'#75b9d6');
-   rect(c,-6,-6,12,12,flash?'#efffff':'#8bdaed');rect(c,-3,-3,6,6,'#ecf9ff');rect(c,-2,-2,4,4,'#5d9fbf')
- }else if(type==='tesla'){
-   rect(c,-8,-8,16,16,'#30283c');rect(c,-5,-9,10,17,'#514667');
-   for(let yy=-6;yy<=6;yy+=4){rect(c,-8,yy,16,2,'#a08bcc');rect(c,-5,yy,10,1,'#dfc4ff')}
-   rect(c,-5,-11,10,5,flash?'#fff0ff':'#c4a6ff');rect(c,-2,-12,4,4,'#f0eaff')
- }else{
-   const mortar=type==='mortar',mini=type==='minigun',snip=type==='sniper';
-   rect(c,-8,-8,16,16,'#182b23');rect(c,-7,-7,14,14,mortar?'#746957':snip?'#576c68':mini?'#81825a':'#637a4e');
-   rect(c,-5,-6,10,2,'#a2b389');rect(c,-5,4,10,3,'#34463a');c.save();c.rotate(angle);
-   let barrel=snip?18:mortar?12:mini?15:12,bh=mortar?9:mini?8:6;
-   rect(c,-2,-bh/2,barrel+3,bh,'#16221f');rect(c,0,-bh/2+1,barrel,bh-2,mortar?'#858b82':snip?'#8fa7a4':'#b4b29b');rect(c,1,-bh/2+1,9,1,'#e0d9b9');
-   if(mini){rect(c,4,-3,barrel-4,1,'#303c35');rect(c,4,1,barrel-4,1,'#343c30')}
-   rect(c,barrel-3,-bh/2,4,bh,'#46534b');if(flash){rect(c,barrel+2,-3,4,6,'#e9a34f');rect(c,barrel+3,-1,6,2,'#f9e7b4')}
-   c.restore();rect(c,-3,-3,6,6,'#26382b');rect(c,-2,-2,4,3,'#839275')
- }
- for(let i=0;i<level;i++)rect(c,-6+i*5,11,3,2,'#e6c470');
- if(disabled){rect(c,-12,-11,24,2,'#be81cd');rect(c,-12,11,24,2,'#be81cd');rect(c,-2,-9,4,18,'#c2abdb');rect(c,-8,-2,16,4,'#b483bd')}
- c.restore()
+ const directional=['pistol','sniper','minigun','mortar'].includes(type);
+ const asset=cachedSprite('weapon',type,flash&&!disabled?1:0,disabled?'disabled':'normal');
+ // Exact original asset, mirrored horizontally to follow the current target.
+ // Bullets still travel at their full 360° simulation angle.
+ paintSprite(c,asset,x,y,TOWER_SIZE,TOWER_ORIGIN_Y,directional&&Math.cos(angle)<0);
+ // Tier markers are visible at the foot of the platform rather than covering the weapon.
+ for(let i=0;i<level;i++)rect(c,Math.round(x)-level*2+i*4,Math.round(y)+12,3,2,level===3?'#e8bd67':'#b0c98d');
+ if(disabled){rect(c,x-11,y+8,2,2,'#d5a7ed');rect(c,x+9,y-7,2,2,'#b67ada')}
 }
 function buildCards(){
  const grid=$('towerButtons');grid.replaceChildren();
  for(const [type,s] of Object.entries(TOWERS)){
    const btn=document.createElement('button');btn.className='tower';btn.dataset.tower=type;btn.setAttribute('aria-pressed','false');
-   const icon=document.createElement('canvas');icon.width=32;icon.height=32;icon.setAttribute('aria-hidden','true');
+   const icon=document.createElement('canvas');icon.width=40;icon.height=40;icon.setAttribute('aria-hidden','true');
    const info=document.createElement('div'),name=document.createElement('b'),desc=document.createElement('small'),price=document.createElement('div');price.className='price';price.textContent='● '+s.cost;
-   info.append(name,desc,price);btn.append(icon,info);grid.append(btn);drawTower(icon.getContext('2d'),16,16,type,1,-.65);
+   info.append(name,desc,price);btn.append(icon,info);grid.append(btn);icon.getContext('2d').drawImage(cachedSprite('weapon',type,0).image,0,0);
    btn.addEventListener('click',()=>{initAudio();choose(type)})
  }
  const list=$('enemyList');list.replaceChildren();
  for(const type of ENEMY_ORDER){
-   const el=document.createElement('div');el.className='enemy';el.dataset.enemyKind=type;const icon=document.createElement('canvas');icon.width=24;icon.height=24;icon.setAttribute('aria-hidden','true');const name=document.createElement('span');el.append(icon,name);list.append(el);drawZombie(icon.getContext('2d'),12,15,type,0)
+   const el=document.createElement('div');el.className='enemy';el.dataset.enemyKind=type;const icon=document.createElement('canvas');icon.width=40;icon.height=40;icon.setAttribute('aria-hidden','true');const name=document.createElement('span');el.append(icon,name);list.append(el);icon.getContext('2d').drawImage(cachedSprite('zombie',type,0).image,0,0)
  }
- drawZombie($('logo').getContext('2d'),16,18,'normal')
+ $('logo').getContext('2d').drawImage(cachedSprite('zombie','normal',0).image,0,0)
 }
 function drawMenu(){
  menuCtx.drawImage(terrain,0,0);
@@ -1050,8 +1240,9 @@ function render(){
  if(inspected){ctx.strokeStyle='#eed091';ctx.strokeRect(inspected.x*32+.5,inspected.y*32+.5,31,31)}
  for(const t of towers)drawTower(ctx,t.cx,t.cy,t.type,t.level,t.angle,t.flash,t.disabledFor>0);
  for(const z of [...zombies].sort((a,b)=>a.y-b.y)){
-   drawZombie(ctx,z.x,z.y,z.type,Math.floor(gameTime*(z.type==='fast'||z.type==='splitling'?8:5)+z.step*2)%2,z.flash>0,z.dir,z.slowFor>0);
-   const w=z.type==='boss'?25:z.type==='tank'?19:z.type==='splitling'?10:15,y=z.y-(z.type==='boss'?28:z.type==='tank'?23:z.type==='splitling'?13:19);
+   drawZombie(ctx,z.x,z.y,z.type,zombieFrame(z),z.flash>0,z.dir,z.slowFor>0);
+   const top=Math.min(cachedSprite('zombie',z.type,0).top,cachedSprite('zombie',z.type,1).top);
+   const w=z.type==='boss'?25:z.type==='tank'?19:z.type==='splitling'?10:15,y=Math.max(1,Math.round(z.y-ZOMBIE_ORIGIN_Y+top*ZOMBIE_SIZE/SpriteArt.size-5));
    rect(ctx,z.x-w/2-1,y-1,w+2,4,'#111a15');rect(ctx,z.x-w/2,y,w,2,'#8f3e3c');rect(ctx,z.x-w/2,y,Math.max(0,w*z.hp/z.maxHP),2,z.type==='boss'?'#e7a960':z.slowFor?'#99d6e8':'#b1cc76');
  }
  if(hover&&selected&&!towerAt(hover.x,hover.y)&&!paths.has(hover.x+','+hover.y)&&coins>=TOWERS[selected].cost){ctx.globalAlpha=.55;drawTower(ctx,hover.x*32+16,hover.y*32+16,selected,1,-.6);ctx.globalAlpha=1}
@@ -1110,7 +1301,7 @@ document.addEventListener('keydown',e=>{
  if(n>=1&&n<=7&&key.length===1)choose(Object.keys(TOWERS)[n-1]);else if(key==='Escape'){selected=null;inspected=null;updateUI()}else if(key===' '){e.preventDefault();active?togglePause():startWave()}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopZombieVoices();if(!menuOpen&&active&&!paused&&!result)togglePause()}});
-makeTerrain();buildCards();resetGame();setLanguage(language,false);openMenu(false);requestAnimationFrame(frame);
+makeTerrain();prewarmSprites();buildCards();resetGame();setLanguage(language,false);openMenu(false);requestAnimationFrame(frame);
 </script>
 </body>
 </html>
