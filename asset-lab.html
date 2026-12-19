@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b15">
+<title>DEAD SIGNAL 2.0 — Asset Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#101914;--panel:#1b2b22;--line:#425344;--ink:#dce2d1;--muted:#99a99a;--accent:#c5d99a;--warm:#d9ac76;font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 45% 0,#26392b 0,transparent 45%),var(--bg);color:var(--ink);font-size:14px}button,a,select{font:inherit}button,select,a.btn{background:#26382c;border:1px solid var(--line);color:var(--ink);border-radius:2px;padding:12px 14px;min-height:44px;cursor:pointer;text-decoration:none}button:hover,a.btn:hover{border-color:var(--accent);color:var(--accent)}button[aria-pressed=true]{border-color:var(--accent);background:#384c35;color:var(--accent)}button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.wrap{max-width:1250px;margin:auto;padding:24px 26px 44px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:18px}.brand{display:flex;align-items:center;gap:13px}.brand canvas{width:44px;height:44px;image-rendering:pixelated;border:1px solid var(--line);background:#243629}.brand strong{font-size:20px;color:var(--accent);letter-spacing:1px}.brand span{display:block;color:var(--muted);font-size:11px;letter-spacing:1px;margin-top:4px}.nav{display:flex;gap:8px;flex-wrap:wrap}.hero{padding:30px 0 22px;display:flex;justify-content:space-between;gap:22px;align-items:flex-end}.hero h1{font-size:clamp(28px,4.6vw,52px);line-height:1.02;letter-spacing:-2px;color:var(--accent);margin:0 0 12px}.hero p{color:var(--muted);max-width:60ch;line-height:1.6;margin:0}.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.controls button{font-size:12px}.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px;border:1px solid var(--line);background:#17241b;margin-bottom:25px}.tools strong{color:var(--accent);margin-right:7px}.tools .primary{background:var(--accent);color:#182419;border-color:var(--accent);font-weight:800}.tools small{color:var(--muted);line-height:1.5;margin-left:auto}.section-title{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:25px 0 12px}.section-title h2{margin:0;font-size:17px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}.section-title span{color:var(--muted);font-size:12px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card{border:1px solid var(--line);background:#1a2920;overflow:hidden;min-width:0}.viewport{min-height:152px;display:flex;justify-content:center;align-items:center;gap:9px;background-color:#203027;background-image:linear-gradient(45deg,#25382c 25%,transparent 25%),linear-gradient(-45deg,#25382c 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#25382c 75%),linear-gradient(-45deg,transparent 75%,#25382c 75%);background-size:24px 24px;background-position:0 0,0 12px,12px -12px,-12px 0;position:relative;border-bottom:1px solid var(--line);padding:6px}.viewport.light{background-color:#839081;background-image:linear-gradient(45deg,#929e8f 25%,transparent 25%),linear-gradient(-45deg,#929e8f 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#929e8f 75%),linear-gradient(-45deg,transparent 75%,#929e8f 75%)}canvas{image-rendering:pixelated;display:block}.sprite{width:min(100%,160px);height:auto;aspect-ratio:1}.viewport.pair .sprite{width:calc(50% - 6px);max-width:120px}.caption{padding:12px 13px 13px;display:flex;flex-direction:column;gap:7px}.caption h3{font-size:14px;margin:0;line-height:1.3}.caption span{color:var(--accent);font-size:10px;letter-spacing:.07em}.dot{display:inline-block;width:8px;height:8px;margin-right:7px}.note{margin-top:24px;padding:15px;border-left:2px solid var(--accent);background:#17241b;color:var(--muted);font-size:12px;line-height:1.6}.note strong{color:var(--accent)}footer{margin-top:25px;color:var(--muted);font-size:11px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(min-width:1100px){.grid.weapons{grid-template-columns:repeat(4,minmax(0,1fr))}.grid.zombies{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:750px){.wrap{padding:16px 13px 30px}.hero{display:block;padding:22px 0 16px}.hero p{font-size:12px}.controls{justify-content:flex-start;margin-top:15px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.caption{padding:9px}.viewport{min-height:110px}.tools small{margin-left:0;width:100%}.brand strong{font-size:17px}header{align-items:flex-start}.nav a{display:none}}
+@media(max-width:430px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.section-title{display:block}.section-title span{display:block;margin-top:5px}.nav select{padding:8px;max-width:100px}.brand canvas{width:36px;height:36px}.brand span{font-size:9px}.tools button{font-size:11px;padding:9px}.viewport{min-height:120px}}
+</style>
+</head>
+<body><div class="wrap">
+<header>
+ <div class="brand"><canvas id="logo" width="40" height="40" aria-hidden="true"></canvas><div><strong>DEAD SIGNAL 2.0</strong><span>ASSET LAB / 01</span></div></div>
+ <nav class="nav"><a class="btn" href="./index.html" data-text="back">← Kembali ke game</a><label class="sr" for="lang">Language</label><select id="lang"><option value="id">ID</option><option value="en">EN</option></select></nav>
+</header>
+<section class="hero">
+ <div><h1 data-text="title">Senjata &amp; Zombie</h1><p data-text="intro">Sprite pixel art orisinal untuk desain visual DEAD SIGNAL. Pilih animasi atau lihat kedua frame sebelum aset diintegrasikan ke game.</p></div>
+ <div class="controls"><button id="animate" aria-pressed="true" data-text="animate">▶ Animasi</button><button id="frames" aria-pressed="false" data-text="frames">▦ Dua frame</button><button id="background" aria-pressed="false" data-text="background">◐ Latar terang</button></div>
+</section>
+<div class="tools"><strong data-text="export">Unduh aset</strong><button class="primary" id="all" data-text="atlas">PNG atlas lengkap</button><button id="weaponsPng" data-text="weaponsSheet">PNG senjata</button><button id="zombiePng" data-text="zombieSheet">PNG zombie</button><button id="manifest" data-text="manifest">JSON koordinat</button><small data-text="spec">40×40 px per frame · RGBA transparan · tanpa gambar eksternal</small></div>
+<main>
+ <section><div class="section-title"><h2 data-text="towerTitle">Senjata / Tower</h2><span data-text="towerCount">7 tower · idle &amp; attack</span></div><div class="grid weapons" id="weaponGrid"></div></section>
+ <section><div class="section-title"><h2 data-text="zombieTitle">Zombie</h2><span data-text="zombieCount">8 tipe + Splitling · walk A &amp; B</span></div><div class="grid zombies" id="enemyGrid"></div></section>
+</main>
+<div class="note" data-text="note">Aset pratinjau. Semua gambar dibuat dengan kode; atlas dapat digunakan di Canvas atau game engine. Game utama belum diubah.</div>
+<footer data-text="footer">DEAD SIGNAL · Original asset study · 40×40 pixel sprites</footer>
+</div>
+<script>
+// DEAD SIGNAL / Original code-drawn, transparent, 40 x 40 pixel sprites.
+// Atlas columns are the types below; rows are idle/action or walk A/B.
+const SIZE=40;
+const weapons=[
+ {id:'pistol',en:'Pistol Gunner',idName:'Penembak Pistol',role:'SEMI-AUTO',roleId:'TEMBAKAN CEPAT',color:'#d5c585'},
+ {id:'sniper',en:'Sniper',idName:'Sniper',role:'LONG RANGE',roleId:'JARAK JAUH',color:'#9bd1ce'},
+ {id:'fire',en:'Fire Trap',idName:'Perangkap Api',role:'AREA DAMAGE',roleId:'DAMAGE AREA',color:'#ef9560'},
+ {id:'minigun',en:'Minigun',idName:'Minigun',role:'RAPID FIRE',roleId:'TEMBAKAN BERUNTUN',color:'#d6b267'},
+ {id:'frost',en:'Frost Tower',idName:'Tower Es',role:'SLOW EFFECT',roleId:'MEMPERLAMBAT',color:'#93d9ee'},
+ {id:'tesla',en:'Tesla Tower',idName:'Tower Tesla',role:'CHAIN LIGHTNING',roleId:'LISTRIK BERANTAI',color:'#c5a5f5'},
+ {id:'mortar',en:'Mortar',idName:'Mortir',role:'EXPLOSIVE',roleId:'LEDAKAN AREA',color:'#f0ae66'}
+];
+const enemies=[
+ {id:'normal',en:'Regular',idName:'Zombie Biasa',role:'STANDARD',roleId:'STANDAR',color:'#98b178'},
+ {id:'fast',en:'Runner',idName:'Zombie Cepat',role:'FAST',roleId:'CEPAT',color:'#d0b16d'},
+ {id:'tank',en:'Tank',idName:'Zombie Tank',role:'HEAVY',roleId:'TANGGUH',color:'#9cb9a0'},
+ {id:'armored',en:'Armored',idName:'Zombie Lapis Baja',role:'ARMOR',roleId:'LAPIS BAJA',color:'#a2b6be'},
+ {id:'toxic',en:'Toxic',idName:'Zombie Beracun',role:'TOXIC',roleId:'RACUN',color:'#b5e267'},
+ {id:'regen',en:'Regenerator',idName:'Regenerator',role:'REGENERATION',roleId:'REGENERASI',color:'#9de8b8'},
+ {id:'splitter',en:'Splitter',idName:'Splitter',role:'SPLITS IN TWO',roleId:'TERBELAH DUA',color:'#c9a3d8'},
+ {id:'splitling',en:'Splitling',idName:'Anak Splitter',role:'SMALL & FAST',roleId:'KECIL & CEPAT',color:'#c9a3d8'},
+ {id:'boss',en:'Boss',idName:'Boss Zombie',role:'ELITE BOSS',roleId:'BOSS ELIT',color:'#e18c79'}
+];
+const OUT='#131b19', RUBBER='#26332e', STEEL='#596b65', STEEL_L='#9aaca0', STEEL_H='#cbd3ba', STEEL_D='#384a43', BRASS='#b79a5b', BRASS_H='#e1c380';
+const rgbCache={};
+function rgba(hex){return rgbCache[hex]||(rgbCache[hex]=[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16),255])}
+function sprite(){
+ const pixels=new Uint8ClampedArray(SIZE*SIZE*4);
+ const px=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&x<SIZE&&y>=0&&y<SIZE)pixels.set(rgba(c),(y*SIZE+x)*4)};
+ const rect=(x,y,w,h,c)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)px(i,j,c)};
+ const poly=(p,c)=>{const ymin=Math.floor(Math.min(...p.map(v=>v[1]))),ymax=Math.ceil(Math.max(...p.map(v=>v[1])));for(let y=ymin;y<ymax;y++){let xs=[];let yy=y+.5;
+   for(let i=0,j=p.length-1;i<p.length;j=i++){let [ax,ay]=p[i],[bx,by]=p[j];if((ay>yy)!==(by>yy))xs.push(ax+(yy-ay)*(bx-ax)/(by-ay))}
+   xs.sort((a,b)=>a-b);for(let k=0;k+1<xs.length;k+=2)for(let x=Math.ceil(xs[k]-.5);x<xs[k+1]-.5;x++)px(x,y,c)
+ }};
+ const line=(x1,y1,x2,y2,c)=>{let dx=Math.abs(x2-x1),sx=x1<x2?1:-1,dy=-Math.abs(y2-y1),sy=y1<y2?1:-1,e=dx+dy;while(true){px(x1,y1,c);if(x1===x2&&y1===y2)break;let e2=2*e;if(e2>=dy){e+=dy;x1+=sx}if(e2<=dx){e+=dx;y1+=sy}}};
+ return {pixels,px,rect,poly,line}
+}
+function drawWeapon(type,frame=0){
+ const s=sprite(),{px:p,rect:r,poly:v,line:l}=s;
+ // Riveted, isometric base: a shared visual language for all seven tower types.
+ v([[5,25],[12,19],[28,19],[35,25],[35,32],[28,37],[12,37],[5,32]],OUT);
+ v([[6,25],[13,20],[27,20],[34,25],[27,31],[13,31]],'#45574b');
+ v([[6,26],[13,32],[27,32],[34,26],[34,31],[27,36],[13,36],[6,31]],'#2d3b33');
+ v([[8,25],[13,21],[27,21],[32,25],[27,29],[13,29]],'#667960');
+ l(8,25,13,21,'#8d9f7f');l(13,21,26,21,'#8d9f7f');
+ l(14,33,26,33,'#566854');l(14,35,26,35,'#18251e');
+ for(const [x,y] of [[10,25],[29,25],[15,28],[25,28]]){r(x,y,2,2,'#29372c');p(x,y,BRASS_H)}
+ const steelGun=(x,y,w,h,fill=STEEL)=>{r(x-1,y-1,w+2,h+2,OUT);r(x,y,w,h,fill);r(x,y,w,1,STEEL_L);r(x,y+h-1,w,1,STEEL_D)};
+ const pedestal=()=>{v([[14,21],[16,17],[24,17],[26,21],[25,28],[15,28]],OUT);v([[16,20],[24,20],[24,26],[16,26]],STEEL_D);r(19,21,3,5,STEEL);r(15,26,10,2,STEEL_L)};
+ const spark=(x,y)=>{v([[x,y-2],[x+3,y-1],[x+4,y+1],[x+3,y+3],[x,y+2],[x+1,y]],'#e69d4e');r(x,y,3,2,'#fff0bc')};
+ if(type==='pistol'||type==='sniper'||type==='minigun'){
+  pedestal();
+  if(type==='pistol'){
+   // Compact sentry handgun, visible grip, magazine and slide.
+   v([[12,12],[25,12],[28,17],[24,23],[12,23],[9,19],[9,15]],OUT);
+   v([[11,14],[24,13],[25,19],[21,22],[11,20]],'#687c55');r(11,14,11,2,'#a1b38a');r(12,18,3,3,'#43543e');
+   v([[17,17],[22,17],[21,24],[18,24]],'#29352e');r(18,20,2,3,BRASS);
+   steelGun(20-(frame?1:0),13,10,5);r(28-(frame?1:0),12,3,7,OUT);r(29-(frame?1:0),13,2,5,STEEL_L);
+   r(18,12,3,2,STEEL_H);r(13,16,2,2,'#dbce8d');if(frame)spark(32,14)
+  }else if(type==='sniper'){
+   // Long barrel and scope, slim body and stock.
+   v([[7,17],[12,12],[21,12],[25,15],[24,20],[19,22],[8,22]],OUT);
+   v([[8,17],[13,14],[21,14],[23,17],[19,20],[8,20]],'#68796e');
+   r(9,17,3,2,STEEL_D);r(14,15,6,2,STEEL_L);
+   steelGun(20-(frame?1:0),14,15,3);
+   r(31-(frame?1:0),12,4,7,OUT);r(32-(frame?1:0),13,2,5,STEEL_L);r(35-(frame?1:0),14,2,3,OUT);
+   r(13,8,12,5,OUT);r(14,9,10,3,'#51686b');r(15,9,6,1,'#afc2bd');r(22,9,2,3,'#70c2d3');r(16,13,2,2,OUT);r(21,13,2,2,OUT);
+   r(15,19,3,5,STEEL_D);if(frame)spark(36,14)
+  }else{
+   // Feed drum, six-barrel cluster and ammunition belt.
+   v([[8,12],[13,9],[22,9],[27,14],[27,22],[22,25],[12,25],[8,21]],OUT);
+   v([[10,13],[14,11],[21,11],[25,15],[25,21],[21,23],[13,23],[10,20]],'#7c7b4f');r(13,12,8,2,'#c0ba77');r(11,17,3,4,'#535b3e');
+   r(13,24,7,3,OUT);for(let x=14;x<20;x+=2)r(x,24,1,2,BRASS_H);
+   r(22,11,13,12,OUT);r(23,12,12,10,STEEL_D);for(let y=13;y<=19;y+=3){r(24,y,10,2,STEEL_L);r(24,y+1,10,1,STEEL)}
+   r(28,11,2,12,OUT);r(29,12,1,10,STEEL);r(34,11,3,12,OUT);r(35,12,1,10,STEEL_H);
+   if(frame){spark(36,15);r(36,18,3,2,'#ffdc88')}
+  }
+ }else if(type==='fire'){
+  // Flame emitter: vent grille, pilot lamps and orange animated plume.
+  v([[9,19],[14,14],[26,14],[31,19],[31,28],[26,32],[14,32],[9,28]],OUT);
+  v([[10,20],[15,16],[25,16],[30,20],[25,25],[15,25]],'#9a7751');
+  v([[10,22],[15,26],[25,26],[30,22],[30,27],[25,30],[15,30],[10,27]],'#514438');
+  v([[14,20],[18,17],[24,17],[27,20],[24,24],[17,24]],OUT);
+  for(let x=16;x<27;x+=3){l(x,18,x-2,23,frame?'#eea252':'#a76242');p(x,18,BRASS_H)}
+  r(14,27,2,2,'#ed6a42');r(24,27,2,2,'#ed6a42');
+  if(frame){v([[16,21],[13,14],[16,15],[16,8],[20,12],[23,4],[25,13],[29,10],[28,17],[25,22]],'#b94b32');
+    v([[17,21],[17,15],[20,16],[23,9],[24,16],[27,13],[25,21]],'#f18a47');
+    v([[19,21],[19,17],[22,13],[23,18],[24,21]],'#ffdb91')}
+  else{v([[19,21],[18,17],[21,13],[23,18],[22,21]],'#df763c');r(20,18,2,3,'#f6d77c')}
+ }else if(type==='frost'){
+  // Cryogenic crystal core in a reinforced mechanical cradle.
+  pedestal();v([[10,18],[15,13],[25,13],[30,18],[29,25],[25,28],[15,28],[11,25]],OUT);
+  v([[11,19],[16,15],[24,15],[28,19],[26,25],[14,25]],'#365d70');
+  v([[15,21],[12,13],[16,8],[18,14],[20,3],[25,12],[28,8],[29,16],[25,23],[19,26]],'#254351');
+  v([[16,20],[14,13],[16,10],[19,17],[21,5],[24,13],[28,10],[27,18],[24,22],[19,24]],frame?'#76dcf0':'#4aacc7');
+  v([[19,20],[21,5],[24,13],[22,22]],'#c2f2f2');v([[16,13],[19,17],[19,23],[16,20]],'#9cdbed');v([[24,13],[28,10],[27,18],[24,21]],'#63accb');
+  r(12,24,3,2,STEEL_L);r(26,24,3,2,STEEL_L);r(17,26,6,1,'#9cecf5');
+  if(frame){for(const [x,y] of [[7,10],[11,5],[30,5],[33,15],[7,18]]){r(x-1,y,3,1,'#b4f5ff');r(x,y-1,1,3,'#d3f5ff')}}
+ }else if(type==='tesla'){
+  // Porcelain coil, copper rings and violet arc emitter.
+  pedestal();v([[13,23],[16,10],[24,10],[27,23],[25,28],[15,28]],OUT);
+  r(17,9,6,16,'#535165');r(19,9,2,16,'#b2a3c9');
+  for(let y=12;y<=23;y+=4){v([[12,y],[16,y-2],[24,y-2],[28,y],[24,y+2],[16,y+2]],OUT);v([[13,y],[16,y-1],[24,y-1],[27,y],[24,y+1],[16,y+1]],'#ad86a6');r(17,y-1,6,1,'#e0bdd3')}
+  v([[13,7],[16,3],[24,3],[27,7],[24,11],[16,11]],OUT);v([[14,7],[17,4],[23,4],[26,7],[23,10],[17,10]],'#b79add');r(17,5,5,2,'#f0dfff');
+  r(15,26,10,2,'#7e7294');
+  if(frame){for(const pts of [[[18,5],[10,6],[12,10],[5,11]],[[24,5],[31,5],[29,10],[36,12]],[[25,9],[33,15],[29,17],[35,21]]])for(let i=1;i<pts.length;i++)l(...pts[i-1],...pts[i],'#d5adff');r(19,5,3,3,'#fff3ff')}
+ }else if(type==='mortar'){
+  // Short heavy angled barrel, copper recoil spring and reinforced platform.
+  v([[11,19],[17,13],[23,13],[29,18],[29,28],[24,31],[12,30]],OUT);v([[12,20],[18,15],[22,15],[28,19],[27,27],[22,29],[13,28]],'#756a50');
+  r(12,23,4,4,'#aaa082');r(24,23,3,4,'#4e594e');r(16,27,8,2,STEEL_L);
+  const o=frame?2:0;
+  v([[13,17+o],[23,6+o],[29,6+o],[34,12+o],[33,16+o],[22,26+o],[14,23+o]],OUT);
+  v([[14,17+o],[24,8+o],[29,8+o],[32,12+o],[31,15+o],[21,24+o],[15,22+o]],'#77877d');
+  v([[15,17+o],[24,9+o],[27,11+o],[20,19+o],[15,21+o]],'#a6b3a1');
+  v([[24,5+o],[29,4+o],[35,10+o],[35,15+o],[31,18+o],[24,13+o]],OUT);
+  v([[25,6+o],[29,5+o],[34,10+o],[34,14+o],[31,16+o],[25,12+o]],STEEL_L);
+  v([[27,7+o],[29,7+o],[32,10+o],[32,14+o],[29,13+o],[27,11+o]],'#19241f');
+  l(16,19+o,20,23+o,BRASS_H);l(18,17+o,22,21+o,BRASS_H);
+  if(frame){v([[31,7],[31,2],[34,3],[37,0],[37,5],[40,7],[35,10]],'#e6a05d');r(34,5,3,3,'#fff3be')}
+ }
+ return s.pixels
+}
+const monsterPalettes={
+ normal:['#748d55','#a3b775','#455c3e','#5f6f60','#87927a','#34453c','#b95049'],
+ fast:['#b2a063','#d2bd81','#746543','#875942','#b57b54','#563d36','#e49756'],
+ tank:['#72967e','#a4c3a0','#3f6655','#455c6b','#758b92','#2f3d4b','#d38169'],
+ armored:['#849d74','#b4c29b','#526c59','#525f6b','#94a7aa','#313e49','#e98455'],
+ toxic:['#8eb24e','#b7d86b','#527c3f','#435c47','#729354','#2b4934','#d1f57c'],
+ regen:['#5d9d83','#97d9ab','#326a60','#426965','#6d9d84','#2b4848','#b5efb7'],
+ splitter:['#987bae','#c9a6ce','#64526f','#6a5279','#9678a5','#4b3d59','#f2a8c5'],
+ splitling:['#a787bd','#d4adde','#625275','#795887','#ab8bbd','#4b3d59','#f2b1cf'],
+ boss:['#ac6158','#d98f77','#79433d','#743f3e','#ab6255','#4d2e32','#ff876b']
+};
+function drawZombie(type,frame=0){
+ const s=sprite(),{px:p,rect:r,poly:v,line:l}=s;
+ const [skin,high,shade,cloth,clothHi,clothD,eye]=monsterPalettes[type];
+ let big=type==='tank'||type==='boss',boss=type==='boss',small=type==='splitling',fast=type==='fast';
+ // Draw at body-relative coordinates, varying each enemy's silhouette and proportions.
+ const cx=20,feet=37,w=big?(boss?8:7):small?4:fast?4:5;
+ const headY=boss?3:big?5:small?15:fast?8:7,headH=boss?13:big?12:small?9:11;
+ const shoulder=headY+headH-1,hip=small?30:big?28:27;
+ const stride=frame?1:-1,lean=fast?3:small?2:1;
+ const hX=cx+lean;
+ // Rear arm; rear leg then foreground leg, separated by a changing stride.
+ v([[cx-w,shoulder],[cx-w-4,shoulder+2],[cx-w-4-stride,shoulder+9],[cx-w-stride,shoulder+10],[cx-w+2,shoulder+5]],OUT);
+ v([[cx-w,shoulder+1],[cx-w-3,shoulder+3],[cx-w-3-stride,shoulder+8],[cx-w-stride,shoulder+8],[cx-w+1,shoulder+4]],shade);
+ const leg=(x,offset,back)=>{let foot=x+offset;v([[x-3,hip-1],[x+3,hip-1],[foot+2,feet-3],[foot+5,feet-3],[foot+5,feet],[foot-3,feet],[foot-4,feet-2]],OUT);
+  v([[x-2,hip],[x+2,hip],[foot+1,feet-4],[foot-2,feet-4]],back?clothD:'#4e5550');r(foot-2,feet-3,6,1,back?'#3b4942':'#82867a');r(foot-2,feet-2,6,1,'#34423b')};
+ leg(cx-3,fast?stride*4:stride*2,true);leg(cx+3,fast?-stride*4:-stride*2,false);
+ // Chemical tank on the toxic zombie's back, silhouette beyond the shoulders.
+ if(type==='toxic'){v([[cx-w-5,shoulder],[cx-w-2,shoulder-2],[cx-w+1,shoulder],[cx-w+1,hip-1],[cx-w-5,hip-1]],OUT);r(cx-w-4,shoulder+1,4,hip-shoulder-2,'#4d6c3d');r(cx-w-3,shoulder+2,2,5,'#c4e87c');r(cx-w-4,shoulder+1,4,1,'#8baf65');r(cx-w-3,hip-3,2,1,'#d2e992')}
+ // Jagged shirt and ribs.
+ v([[cx-w-2,shoulder],[cx+w,shoulder-1],[cx+w+3,shoulder+4],[cx+w-1,hip-1],[cx+w,hip+2],[cx+1,hip],[cx-3,hip+2],[cx-w,hip],[cx-w-2,shoulder+5]],OUT);
+ v([[cx-w-1,shoulder+1],[cx+w-1,shoulder],[cx+w+1,shoulder+4],[cx+w-1,hip],[cx+1,hip-1],[cx-3,hip+1],[cx-w+1,hip]],cloth);
+ v([[cx-w-1,shoulder+1],[cx-2,shoulder+1],[cx-2,hip-1],[cx-w+1,hip]],clothHi);
+ l(cx+2,shoulder+3,cx+4,hip-2,clothD);r(cx-2,hip-2,4,2,'#824941');r(cx-1,hip-3,2,2,'#c0785e');
+ // Fractures / identifying details on the torso.
+ if(type==='normal'){r(cx-4,shoulder+4,3,2,'#b6ad83');r(cx-3,shoulder+6,1,3,'#aa5a4d')}
+ if(fast){r(cx-3,shoulder+4,6,1,'#d7aa60');r(cx+1,shoulder+5,2,4,'#623c30')}
+ if(big){v([[cx-w-3,shoulder],[cx-w-1,shoulder-2],[cx-w+5,shoulder-1],[cx-w+5,shoulder+5],[cx-w-3,shoulder+6]],OUT);v([[cx-w-2,shoulder],[cx-w-1,shoulder-1],[cx-w+4,shoulder],[cx-w+4,shoulder+4],[cx-w-2,shoulder+5]],skin);r(cx-w-1,shoulder,4,2,high);r(cx-w,shoulder,5,5,clothD);r(cx+w-4,shoulder,5,5,clothD);r(cx-w+1,shoulder+1,3,2,clothHi);r(cx+1,shoulder+5,5,2,skin);r(cx+1,shoulder+8,4,2,shade)}
+ if(type==='armored'){
+   v([[cx-7,shoulder],[cx+6,shoulder],[cx+7,hip],[cx-6,hip]],'#273740');
+   v([[cx-6,shoulder+1],[cx+5,shoulder+1],[cx+5,hip-1],[cx-5,hip-1]],'#536771');r(cx-4,shoulder+2,8,2,'#a7b3b4');r(cx-4,shoulder+6,8,1,'#9caeaf');r(cx-1,shoulder+3,2,hip-shoulder-3,'#384b55');r(cx-7,shoulder+1,2,5,'#a0acac');
+ }
+ if(type==='toxic'){
+   for(const [x,y] of [[cx-w,shoulder+3],[cx+2,shoulder+1],[cx+1,hip-4]]){r(x-1,y-1,5,5,'#354c2d');r(x,y,3,3,'#9fc95b');p(x,y,'#ddf38a')}
+ }
+ if(type==='regen'){r(cx-2,shoulder+2,5,2,'#a4eac0');r(cx,shoulder,2,6,'#a4eac0');l(cx+2,shoulder+8,cx+3,hip-1,'#65b59a')}
+ if(type==='splitter'){r(cx-5,shoulder+1,2,hip-shoulder-1,'#c8a6cf');r(cx+3,shoulder+1,2,hip-shoulder-1,'#c8a6cf');l(cx,shoulder+2,cx+1,hip-1,'#34283f')}
+ // Bent foreground arm with stretched fingers. Heavy enemies have thicker arms.
+ const ax=cx+w-2,ay=shoulder+2,reach=fast?7:big?5:small?4:6,armH=big?6:4,sy=frame?1:-1;
+ v([[ax-1,ay-1],[ax+4,ay-1],[ax+5,ay+sy],[ax+reach+4,ay+sy],[ax+reach+4,ay+armH+sy],[ax+3,ay+armH+sy],[ax-1,ay+armH]],OUT);
+ v([[ax,ay],[ax+3,ay],[ax+4,ay+sy+1],[ax+reach+3,ay+sy+1],[ax+reach+3,ay+sy+armH-1],[ax+2,ay+armH-1],[ax,ay+armH-1]],skin);
+ l(ax+3,ay+sy+1,ax+reach+2,ay+sy+1,high);p(ax+reach+2,ay+sy+armH-1,shade);
+ if(type==='armored'){r(ax,ay,4,armH,'#8c9fa3');r(ax,ay,3,1,'#c4cdca');r(ax+1,ay+armH-1,3,1,'#475960')}
+ if(big){r(ax,ay-1,4,3,clothD);r(ax,ay-1,3,1,clothHi)}
+ // Skull/jaw silhouette with facial lighting; one bright infected eye.
+ const hw=big?(boss?7:6):small?4:5;
+ v([[hX-hw,headY+2],[hX-hw+3,headY],[hX+hw-2,headY],[hX+hw+1,headY+3],[hX+hw+2,headY+6],[hX+hw,headY+7],[hX+hw,headY+headH-2],[hX+hw-3,headY+headH],[hX-hw+1,headY+headH],[hX-hw,headY+headH-3]],OUT);
+ v([[hX-hw+1,headY+3],[hX-hw+3,headY+1],[hX+hw-2,headY+1],[hX+hw,headY+3],[hX+hw+1,headY+6],[hX+hw-1,headY+7],[hX+hw-1,headY+headH-2],[hX+hw-3,headY+headH-1],[hX-hw+2,headY+headH-1],[hX-hw+1,headY+headH-3]],skin);
+ r(hX-hw+2,headY+2,hw+1,2,high);r(hX-hw+1,headY+4,2,headH-5,shade);
+ r(hX+hw-4,headY+4,4,3,OUT);r(hX+hw-3,headY+4,2,2,eye);p(hX+hw-2,headY+4,'#ffe2ba');
+ r(hX+hw-3,headY+headH-4,3,2,'#382724');p(hX+hw-2,headY+headH-4,'#c7c69b');
+ r(hX+hw-5,headY+headH-2,2,1,'#a34d43');
+ if(type==='normal'){r(hX-hw+1,headY,7,2,'#334434');r(hX-hw+1,headY+2,2,2,'#334434')}
+ if(fast){v([[hX-hw,headY+3],[hX-hw-2,headY],[hX+hw-2,headY],[hX+hw,headY+2]],'#9c623d');r(hX-hw+1,headY+1,5,1,'#d29956')}
+ if(type==='tank'){r(hX-hw+1,headY+1,hw+3,2,'#436659');r(hX-hw+2,headY+3,2,2,'#d4aa88')}
+ if(type==='armored'){v([[hX-hw-1,headY+4],[hX-hw-1,headY+1],[hX-hw+2,headY-1],[hX+hw,headY-1],[hX+hw+2,headY+3],[hX+hw+2,headY+4]],OUT);v([[hX-hw,headY+3],[hX-hw,headY+1],[hX-hw+2,headY],[hX+hw-1,headY],[hX+hw+1,headY+3]],'#81939c');r(hX-hw+2,headY,6,1,'#b8c6c5');r(hX-hw+1,headY+4,2,5,'#596c75')}
+ if(type==='toxic'){r(hX-hw+1,headY+1,3,3,'#d6e87e');p(hX-hw+1,headY+1,'#f1efaa');if(frame){p(hX-8,headY-1,'#a9d363');p(hX+5,headY-3,'#b8e87b')}}
+ if(type==='regen'){l(hX-hw+2,headY+4,hX-hw+3,headY+7,'#b7eac2');r(hX-hw+2,headY+2,2,2,'#a6e1b1');if(frame)p(hX+hw+3,headY-2,'#bdf2ca')}
+ if(type==='splitter'){ // Second mutated growth on the rear shoulder.
+   v([[hX-hw-5,headY+3],[hX-hw-3,headY+1],[hX-hw+1,headY+1],[hX-hw+2,headY+4],[hX-hw+1,headY+9],[hX-hw-3,headY+10],[hX-hw-5,headY+7]],OUT);
+   r(hX-hw-4,headY+3,5,5,shade);r(hX-hw-4,headY+3,3,1,high);p(hX-hw-1,headY+5,eye);r(hX-hw-2,headY+7,2,1,OUT);
+   v([[hX-hw,headY+2],[hX-hw-2,headY-2],[hX-hw+1,headY-1],[hX-hw+3,headY+2]],'#6c4d83');v([[hX+1,headY+1],[hX+2,headY-3],[hX+4,headY-2],[hX+5,headY+1]],'#d5b3df');l(hX,headY+1,hX+1,headY+4,'#554064')}
+ if(boss){
+   // Mutated brute with bone spikes, a scarred face and crimson shoulder armor.
+   v([[hX-hw,headY+2],[hX-hw-2,0],[hX-hw+2,1],[hX-hw+4,headY+3]],'#d2b293');
+   v([[hX+1,headY+1],[hX+4,0],[hX+7,0],[hX+6,headY+4]],'#d2b293');
+   l(hX-hw+1,headY+4,hX-1,headY+8,'#683a36');r(hX+hw-5,headY+4,4,1,'#f89b6a');
+   v([[cx-w-2,shoulder+2],[cx-w-3,shoulder-4],[cx-w,shoulder-2],[cx-w+3,shoulder+1]],'#9b6e59');
+   v([[cx+w-2,shoulder+2],[cx+w,shoulder-4],[cx+w+3,shoulder+1]],'#9b6e59');
+   r(cx-2,shoulder+4,4,2,'#e18c75');r(cx-1,shoulder+6,2,4,'#aa4945');
+ }
+ return s.pixels
+}
+const T={
+ id:{back:'← Kembali ke game',title:'Senjata & Zombie',intro:'Sprite pixel art orisinal untuk desain visual DEAD SIGNAL. Pilih animasi atau lihat kedua frame sebelum aset diintegrasikan ke game.',animate:'▶ Animasi',frames:'▦ Dua frame',background:'◐ Latar terang',export:'Unduh aset',atlas:'PNG atlas lengkap',weaponsSheet:'PNG senjata',zombieSheet:'PNG zombie',manifest:'JSON koordinat',spec:'40×40 px per frame · RGBA transparan · tanpa gambar eksternal',towerTitle:'Senjata / Tower',towerCount:'7 tower · idle & attack',zombieTitle:'Zombie',zombieCount:'8 tipe + Splitling · walk A & B',note:'Aset pratinjau. Semua gambar dibuat dengan kode; atlas dapat digunakan di Canvas atau game engine. Game utama belum diubah.',footer:'DEAD SIGNAL · Original asset study · 40×40 pixel sprites'},
+ en:{back:'← Back to game',title:'Weapons & Zombies',intro:'Original pixel-art sprites for DEAD SIGNAL. Preview the animation or inspect both frames before the assets are integrated into the game.',animate:'▶ Animate',frames:'▦ Both frames',background:'◐ Light background',export:'Download assets',atlas:'PNG complete atlas',weaponsSheet:'PNG weapons',zombieSheet:'PNG zombies',manifest:'JSON coordinates',spec:'40×40 px per frame · transparent RGBA · no external images',towerTitle:'Weapons / Towers',towerCount:'7 towers · idle & attack',zombieTitle:'Zombies',zombieCount:'8 types + Splitling · walk A & B',note:'Preview assets. All images are generated in code; the atlas can be used with Canvas or a game engine. The main game has not been changed.',footer:'DEAD SIGNAL · Original asset study · 40×40 pixel sprites'}
+};
+const $=id=>document.getElementById(id),cache={weapon:new Map(),enemy:new Map()};
+function getPixels(group,id,f){const key=id+f;if(!cache[group].has(key))cache[group].set(key,group==='weapon'?drawWeapon(id,f):drawZombie(id,f));return cache[group].get(key)}
+function put(canvas,data){const c=canvas.getContext('2d');c.putImageData(new ImageData(data,SIZE,SIZE),0,0)}
+function createTile(group,asset){
+ const card=document.createElement('article');card.className='card';const view=document.createElement('div');view.className='viewport';
+ const canvas=document.createElement('canvas'),second=document.createElement('canvas');for(const c of [canvas,second]){c.width=c.height=SIZE;c.className='sprite';c.setAttribute('aria-hidden','true')}
+ second.hidden=true;view.append(canvas,second);const cap=document.createElement('div');cap.className='caption';const h=document.createElement('h3'),role=document.createElement('span');cap.append(h,role);card.append(view,cap);
+ put(canvas,getPixels(group,asset.id,0));put(second,getPixels(group,asset.id,1));return {card,view,canvas,second,h,role,asset,group}
+}
+const tiles=[...weapons.map(a=>createTile('weapon',a)),...enemies.map(a=>createTile('enemy',a))];
+for(const t of tiles)$(t.group==='weapon'?'weaponGrid':'enemyGrid').append(t.card);
+put($('logo'),getPixels('enemy','boss',0));
+let language='id';try{language=localStorage.getItem('dead-signal-language')==='en'?'en':'id'}catch{}
+let animate=!matchMedia('(prefers-reduced-motion: reduce)').matches,pair=false,light=false,lastFrame=-1;
+function localize(){document.documentElement.lang=language;$('lang').value=language;for(const el of document.querySelectorAll('[data-text]'))el.textContent=T[language][el.dataset.text];for(const t of tiles){t.h.textContent=language==='en'?t.asset.en:t.asset.idName;t.role.replaceChildren();const dot=document.createElement('i');dot.className='dot';dot.style.backgroundColor=t.asset.color;t.role.append(dot,document.createTextNode(language==='en'?t.asset.role:t.asset.roleId))}}
+function refresh(){for(const t of tiles){t.view.classList.toggle('light',light);t.view.classList.toggle('pair',pair);t.second.hidden=!pair;put(t.canvas,getPixels(t.group,t.asset.id,0));if(pair)put(t.second,getPixels(t.group,t.asset.id,1))}for(const [id,val] of [['animate',animate&&!pair],['frames',pair],['background',light]])$(id).setAttribute('aria-pressed',String(val));lastFrame=-1}
+function tick(time){if(animate&&!pair){const frame=Math.floor(time/260)%2;if(frame!==lastFrame){for(const t of tiles){let f=t.group==='weapon'?(Math.floor(time/260)%5===1?1:0):frame;put(t.canvas,getPixels(t.group,t.asset.id,f))}lastFrame=frame;}}requestAnimationFrame(tick)}
+$('animate').onclick=()=>{animate=pair||!animate;pair=false;refresh()};$('frames').onclick=()=>{pair=!pair;refresh()};$('background').onclick=()=>{light=!light;refresh()};$('lang').onchange=e=>{language=e.target.value;localize()};
+function atlas(groups){let width=groups.includes('enemy')?enemies.length:weapons.length;let canvas=document.createElement('canvas');canvas.width=width*SIZE;canvas.height=groups.length*2*SIZE;const ctx=canvas.getContext('2d');let items={};groups.forEach((g,row)=>{const list=g==='weapon'?weapons:enemies;for(const [col,a] of list.entries()){items[g+':'+a.id]={x:col*SIZE,y:row*2*SIZE,width:SIZE,height:SIZE,frames:[{x:col*SIZE,y:row*2*SIZE},{x:col*SIZE,y:(row*2+1)*SIZE}]};for(let f=0;f<2;f++)ctx.putImageData(new ImageData(getPixels(g,a.id,f),SIZE,SIZE),col*SIZE,(row*2+f)*SIZE)}});return {canvas,manifest:{image:'dead-signal-asset-atlas.png',width:canvas.width,height:canvas.height,frameWidth:SIZE,frameHeight:SIZE,items}}}
+function download(blob,name){if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+function savePng(groups,name){atlas(groups).canvas.toBlob(blob=>download(blob,name),'image/png')}
+$('all').onclick=()=>savePng(['weapon','enemy'],'dead-signal-asset-atlas.png');
+$('weaponsPng').onclick=()=>savePng(['weapon'],'dead-signal-weapons.png');
+$('zombiePng').onclick=()=>savePng(['enemy'],'dead-signal-zombies.png');
+$('manifest').onclick=()=>download(new Blob([JSON.stringify(atlas(['weapon','enemy']).manifest,null,2)],{type:'application/json'}),'dead-signal-asset-atlas.json');
+localize();refresh();requestAnimationFrame(tick);
+</script>
+</body></html>
