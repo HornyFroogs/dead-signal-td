@@ -20,7 +20,11 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;ma
 .mark canvas{width:36px;height:36px;image-rendering:pixelated}
 h1{font-size:clamp(25px,4vw,39px);letter-spacing:-2px;line-height:.9;margin:0;color:#d8e4a7;text-shadow:3px 3px #111a12}
 .sub{font-size:10px;text-transform:uppercase;color:#a8b49b;letter-spacing:2px;margin-top:7px}
-.sound{padding:10px 12px;font-size:12px;white-space:nowrap}
+.header-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+.sound,.language{padding:10px 12px;font:inherit;font-size:12px;white-space:nowrap;min-height:36px}
+.language{color:var(--ink);background:#223129;border:1px solid var(--line);border-radius:0;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 -3px #0003}
+.language:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.language:hover{border-color:var(--green)}
 .hud{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:10px}
 .stat{background:#1c2921;border:1px solid var(--line);padding:12px 15px;display:flex;align-items:center;gap:11px;box-shadow:inset 0 1px #ffffff09}
 .stat-icon{display:grid;place-items:center;width:34px;height:34px;background:#111b15;border:1px solid #34483a;font-size:20px}
@@ -74,59 +78,65 @@ h1{font-size:clamp(25px,4vw,39px);letter-spacing:-2px;line-height:.9;margin:0;co
 #status{flex:1;min-width:160px;font-size:11px;color:#aab8a4;text-align:right;line-height:1.4}
 footer{display:flex;justify-content:space-between;gap:8px;color:#677a6b;margin-top:13px;font-size:10px;line-height:1.5}
 @media(max-width:850px){.layout{grid-template-columns:minmax(0,1fr)}.side{display:grid;grid-template-columns:1fr 1fr}.inspect{min-width:0}.enemy-list{grid-template-columns:1fr}.shell{padding:16px 12px 22px}}
-@media(max-width:520px){header{margin-bottom:12px}.mark{width:36px;height:36px}.mark canvas{width:28px;height:28px}.identity{gap:9px}.sub{font-size:8px;letter-spacing:1px}.sound{padding:8px;font-size:10px}.hud{gap:5px}.stat{padding:9px 7px;gap:5px}.stat-icon{width:23px;height:25px;font-size:14px}.stat strong{font-size:18px}.stat small{font-size:8px;letter-spacing:.5px}.side{gap:7px}.panel{padding:10px}.panel h2{font-size:10px;letter-spacing:.5px}.tower-grid{gap:5px}.tower{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:7px}.tower.active{padding:6px}.tower canvas{width:42px;height:42px}.tower b{font-size:11px}.tower small{font-size:9px}.tower .price{font-size:11px}.controls{gap:5px}.controls button{padding:10px 8px;font-size:11px;flex:1}#start{min-width:120px}#pause{min-width:70px}#status{flex:1 0 100%;text-align:left}footer{font-size:9px}}
+@media(max-width:520px){header{margin-bottom:12px}.mark{width:36px;height:36px}.mark canvas{width:28px;height:28px}.identity{gap:9px}.sub{font-size:8px;letter-spacing:1px}.header-actions{margin-left:auto;gap:5px}.sound,.language{padding:8px;font-size:11px;min-height:40px}header{flex-wrap:wrap;gap:8px}.identity{min-width:0}.identity>div:last-child{min-width:0}.hud{gap:5px}.stat{padding:9px 7px;gap:5px}.stat-icon{width:23px;height:25px;font-size:14px}.stat strong{font-size:18px}.stat small{font-size:8px;letter-spacing:.5px}.side{gap:7px;grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:10px}.enemy{flex-wrap:wrap;gap:4px}.enemy canvas{flex-shrink:0}.wave-top{flex-wrap:wrap;align-items:baseline;gap:4px}.wave-top b{font-size:clamp(14px,4vw,20px)}.panel h2{font-size:10px;letter-spacing:.5px}.tower-grid{gap:5px}.tower{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:7px}.tower.active{padding:6px}.tower canvas{width:42px;height:42px}.tower b{font-size:11px}.tower small{font-size:9px}.tower .price{font-size:11px}.controls{gap:5px}.controls button{padding:10px 8px;font-size:11px;flex:1}#start{min-width:120px}#pause{min-width:70px}#status{flex:1 0 100%;text-align:left}footer{font-size:9px}}
 </style>
 </head>
 <body>
 <main class="shell">
 <header>
-  <div class="identity"><div class="mark"><canvas id="logo" width="32" height="32" aria-hidden="true"></canvas></div><div><h1>DEAD SIGNAL</h1><div class="sub">Zombie Tower Defense • Malam terakhir</div></div></div>
-  <button id="sound" class="sound" aria-pressed="true" title="Matikan atau nyalakan suara">♫ SUARA ON</button>
+  <div class="identity"><div class="mark"><canvas id="logo" width="32" height="32" aria-hidden="true"></canvas></div><div><h1>DEAD SIGNAL</h1><div class="sub" data-i18n="subtitle">Zombie Tower Defense • Malam terakhir</div></div></div>
+  <div class="header-actions">
+    <select id="language" class="language" aria-label="Bahasa / Language" title="Bahasa / Language">
+      <option value="id">ID · Indonesia</option>
+      <option value="en">EN · English</option>
+    </select>
+    <button id="sound" class="sound" aria-pressed="true" title="Matikan atau nyalakan suara">♫ SUARA ON</button>
+  </div>
 </header>
-<div class="hud" aria-label="Status permainan">
-  <div class="stat"><div class="stat-icon gold">●</div><div><small>KOIN</small><strong id="coins" class="gold">150</strong></div></div>
-  <div class="stat"><div class="stat-icon red">♥</div><div><small>NYAWA MARKAS</small><strong id="lives" class="red">20</strong></div></div>
-  <div class="stat"><div class="stat-icon green">▥</div><div><small>WAVE</small><strong id="wave" class="green">0/10</strong></div></div>
+<div class="hud" data-i18n-label="hudLabel" aria-label="Status permainan">
+  <div class="stat"><div class="stat-icon gold">●</div><div><small data-i18n="coins">KOIN</small><strong id="coins" class="gold">150</strong></div></div>
+  <div class="stat"><div class="stat-icon red">♥</div><div><small data-i18n="lives">NYAWA MARKAS</small><strong id="lives" class="red">20</strong></div></div>
+  <div class="stat"><div class="stat-icon green">▥</div><div><small data-i18n="waveLabel">WAVE</small><strong id="wave" class="green">0/10</strong></div></div>
 </div>
 <div class="layout">
-  <section class="battle" aria-label="Peta pertempuran">
-    <div class="mapbar"><span>◀ <strong>GERBANG</strong></span><span>SEKTOR 01 / 12×8</span><span><strong>MARKAS</strong> ➜</span></div>
+  <section class="battle" data-i18n-label="battleLabel" aria-label="Peta pertempuran">
+    <div class="mapbar"><span>◀ <strong data-i18n="gate">GERBANG</strong></span><span data-i18n="sector">SEKTOR 01 / 12×8</span><span><strong data-i18n="base">MARKAS</strong> ➜</span></div>
     <div class="mapwrap">
-      <canvas id="map" width="384" height="256" tabindex="0" aria-label="Grid 12 kali 8. Klik atau sentuh tile rumput untuk memasang tower. Gunakan tombol panah dan Enter untuk keyboard."></canvas>
+      <canvas id="map" width="384" height="256" tabindex="0" data-i18n-label="mapLabel" aria-label="Grid 12 kali 8. Klik atau sentuh tile rumput untuk memasang tower. Gunakan tombol panah dan Enter untuk keyboard."></canvas>
       <div id="overlay" class="overlay" hidden><div class="overlay-inner"><h2 id="overlayTitle"></h2><p id="overlayText"></p><button id="overlayAction">MAIN LAGI</button></div></div>
     </div>
   </section>
   <aside class="side">
     <section class="panel">
-      <h2>Serangan zombie</h2>
+      <h2 data-i18n="attackTitle">Serangan zombie</h2>
       <div class="wave-top"><b id="waveState">SIAP</b><span id="remaining">Wave 1</span></div>
       <div class="meter"><div id="progress"></div></div>
       <p id="nextInfo">Pilih tower dan pertahankan markas sebelum gelombang zombie tiba.</p>
       <div class="enemy-list">
-        <div class="enemy"><canvas width="24" height="24" data-enemy="normal"></canvas>Biasa <em>Seimbang</em></div>
-        <div class="enemy"><canvas width="24" height="24" data-enemy="fast"></canvas>Cepat <em>Gesit</em></div>
-        <div class="enemy"><canvas width="24" height="24" data-enemy="tank"></canvas>Tank <em>Tangguh</em></div>
+        <div class="enemy"><canvas width="24" height="24" data-enemy="normal"></canvas><span data-i18n="enemyNormal">Biasa</span><em data-i18n="normalDesc">Seimbang</em></div>
+        <div class="enemy"><canvas width="24" height="24" data-enemy="fast"></canvas><span data-i18n="enemyFast">Cepat</span><em data-i18n="fastDesc">Gesit</em></div>
+        <div class="enemy"><canvas width="24" height="24" data-enemy="tank"></canvas><span data-i18n="enemyTank">Tank</span><em data-i18n="tankDesc">Tangguh</em></div>
       </div>
     </section>
     <section class="panel inspect">
-      <h2>Inspeksi tower</h2><div id="selectionTitle">Penembak Pistol</div>
+      <h2 data-i18n="inspectTitle">Inspeksi tower</h2><div id="selectionTitle">Penembak Pistol</div>
       <div id="selectionInfo">Pilih tile kosong di rumput untuk membangun tower. Klik tower yang sudah terpasang untuk upgrade atau jual.</div>
       <div class="inspect-actions"><button id="upgrade" hidden></button><button id="sell" hidden></button></div>
     </section>
   </aside>
 </div>
 <section class="arsenal">
-  <h2>Bangun pertahanan</h2>
+  <h2 data-i18n="buildTitle">Bangun pertahanan</h2>
   <div class="tower-grid" id="towerButtons">
-    <button class="tower" data-tower="pistol" aria-pressed="true"><canvas width="32" height="32"></canvas><div><b>1. Penembak Pistol</b><small>Cepat • target tunggal</small><div class="price">● 50</div></div></button>
-    <button class="tower" data-tower="sniper" aria-pressed="false"><canvas width="32" height="32"></canvas><div><b>2. Sniper</b><small>Jarak jauh • damage besar</small><div class="price">● 110</div></div></button>
-    <button class="tower" data-tower="fire" aria-pressed="false"><canvas width="32" height="32"></canvas><div><b>3. Perangkap Api</b><small>Jarak dekat • damage area</small><div class="price">● 80</div></div></button>
+    <button class="tower" data-tower="pistol" aria-pressed="true"><canvas width="32" height="32"></canvas><div><b data-i18n="pistolCard">1. Penembak Pistol</b><small data-i18n="pistolDesc">Cepat • target tunggal</small><div class="price">● 50</div></div></button>
+    <button class="tower" data-tower="sniper" aria-pressed="false"><canvas width="32" height="32"></canvas><div><b data-i18n="sniperCard">2. Sniper</b><small data-i18n="sniperDesc">Jarak jauh • damage besar</small><div class="price">● 110</div></div></button>
+    <button class="tower" data-tower="fire" aria-pressed="false"><canvas width="32" height="32"></canvas><div><b data-i18n="fireCard">3. Perangkap Api</b><small data-i18n="fireDesc">Jarak dekat • damage area</small><div class="price">● 80</div></div></button>
   </div>
 </section>
 <div class="controls">
-  <button id="start">▶ MULAI WAVE 1</button><button id="pause">Ⅱ PAUSE</button><button id="restart">↻ RESTART</button><div id="status" role="status">Pilih tower, lalu klik atau tap rumput.</div>
+  <button id="start">▶ MULAI WAVE 1</button><button id="pause">Ⅱ PAUSE</button><button id="restart" data-i18n="restart">↻ RESTART</button><div id="status" role="status">Pilih tower, lalu klik atau tap rumput.</div>
 </div>
-<footer><span>1 / 2 / 3 pilih tower · Spasi mulai / pause · Esc batal</span><span>10 wave · Boss di wave 10</span></footer>
+<footer><span data-i18n="controlsHelp">1 / 2 / 3 pilih tower · Spasi mulai / pause · Esc batal</span><span data-i18n="bossHelp">10 wave · Boss di wave 10</span></footer>
 </main>
 <script>
 'use strict';
@@ -164,7 +174,215 @@ ctx.imageSmoothingEnabled=false;
 const terrain=document.createElement('canvas');terrain.width=W;terrain.height=H;
 const bg=terrain.getContext('2d');
 let coins,lives,wave,active,paused,result,selected,inspected,hover,towers,zombies,bullets,particles,bursts,queue,spawnTimer,total,spawned,killed,gameTime,lastTime=0,soundOn=true,audio;
-let keyboardTile={x:1,y:1},message='';
+let keyboardTile={x:1,y:1},message={key:'readyMessage',params:{}};
+// ===== LANGUAGE / BAHASA =====
+// Keep every UI string and dynamic message in these matching dictionaries.
+const TEXT={
+  "id": {
+    "subtitle": "Zombie Tower Defense • Malam terakhir",
+    "hudLabel": "Status permainan",
+    "coins": "KOIN",
+    "lives": "NYAWA MARKAS",
+    "waveLabel": "WAVE",
+    "battleLabel": "Peta pertempuran",
+    "gate": "GERBANG",
+    "sector": "SEKTOR 01 / 12×8",
+    "base": "MARKAS",
+    "mapLabel": "Grid 12 kali 8. Klik atau sentuh tile rumput untuk memasang tower. Gunakan tombol panah dan Enter untuk keyboard.",
+    "attackTitle": "Serangan zombie",
+    "enemyNormal": "Biasa",
+    "normalDesc": "Seimbang",
+    "enemyFast": "Cepat",
+    "fastDesc": "Gesit",
+    "enemyTank": "Tank",
+    "tankDesc": "Tangguh",
+    "inspectTitle": "Inspeksi tower",
+    "buildTitle": "Bangun pertahanan",
+    "pistolCard": "1. Penembak Pistol",
+    "pistolDesc": "Cepat • target tunggal",
+    "sniperCard": "2. Sniper",
+    "sniperDesc": "Jarak jauh • damage besar",
+    "fireCard": "3. Perangkap Api",
+    "fireDesc": "Jarak dekat • damage area",
+    "restart": "↻ MULAI ULANG",
+    "controlsHelp": "1 / 2 / 3 pilih tower · Spasi mulai / pause · Esc batal",
+    "bossHelp": "10 wave · Boss di wave 10",
+    "languageTitle": "Pilih bahasa",
+    "soundTitle": "Matikan atau nyalakan suara",
+    "soundOn": "♫ SUARA ON",
+    "soundOff": "♫ SUARA OFF",
+    "pistol": "Penembak Pistol",
+    "sniper": "Sniper",
+    "fire": "Perangkap Api",
+    "readyMessage": "Pilih tower, lalu klik atau tap rumput.",
+    "chooseMessage": "Klik atau tap tile rumput untuk membangun {tower}.",
+    "inspectMessage": "Tower dipilih. Gunakan Upgrade atau Jual.",
+    "roadMessage": "Tidak bisa membangun di jalur zombie.",
+    "coinsMessage": "Koin tidak cukup untuk {tower}.",
+    "builtMessage": "{tower} dibangun.",
+    "upgradedMessage": "Tower ditingkatkan ke level {level}.",
+    "soldMessage": "Tower dijual: +{coins} koin.",
+    "bossWarning": "AWAS! Boss zombie mendekat!",
+    "waveStarted": "Wave {wave} dimulai. Pertahankan markas!",
+    "victoryMessage": "Kemenangan!",
+    "defeatMessage": "Game over.",
+    "pausedMessage": "Game dijeda.",
+    "resumedMessage": "Pertempuran dilanjutkan.",
+    "breachMessage": "Zombie menembus markas!",
+    "waveDone": "Wave {wave} selesai! Bonus +{bonus} koin.",
+    "winTitle": "MARKAS SELAMAT!",
+    "loseTitle": "MARKAS JATUH",
+    "winText": "Semua 10 wave dikalahkan. Nyawa tersisa: {lives}/20.",
+    "loseText": "Pertahanan gagal di wave {wave}. Coba strategi tower yang berbeda.",
+    "playAgain": "MAIN LAGI",
+    "pausedTitle": "DIJEDA",
+    "pausedText": "Pertempuran dihentikan sementara.",
+    "resumeOverlay": "LANJUTKAN",
+    "restartConfirm": "Mulai ulang permainan? Semua kemajuan akan hilang.",
+    "running": "WAVE BERJALAN",
+    "finished": "SELESAI",
+    "startWave": "▶ MULAI WAVE {wave}",
+    "resume": "▶ LANJUT",
+    "pause": "Ⅱ JEDA",
+    "won": "MENANG",
+    "lost": "KALAH",
+    "alert": "WASPADA",
+    "ready": "SIAP",
+    "enemyCount": "{count} musuh",
+    "gameFinished": "Game selesai",
+    "nextWave": "Wave {wave}",
+    "waveInfo": "Wave {wave} · {spawned}/{total} zombie muncul.",
+    "bossDetected": "Boss zombie terdeteksi!",
+    "guardSectors": "Jaga semua sektor.",
+    "reached": "Total wave tercapai: {wave}",
+    "upcoming": "Berikutnya: {normal} biasa, {fast} cepat, {tank} tank{boss}.",
+    "bossExtra": " + boss",
+    "towerStats": "Damage {damage} · Jarak {range} tile\nInterval {rate} dtk",
+    "areaStats": " · Area {area} tile",
+    "level": "Lv {level}",
+    "maxLevel": "LEVEL MAKSIMAL",
+    "upgrade": "↑ UPGRADE · {cost} KOIN",
+    "sell": "JUAL · +{coins} KOIN",
+    "noTower": "Tidak ada tower dipilih",
+    "buildHint": "Klik rumput untuk membangun.",
+    "selectHint": "Pilih tower di panel bawah, atau klik tower yang sudah terpasang."
+  },
+  "en": {
+    "subtitle": "Zombie Tower Defense • The last night",
+    "hudLabel": "Game status",
+    "coins": "COINS",
+    "lives": "BASE LIVES",
+    "waveLabel": "WAVE",
+    "battleLabel": "Battlefield",
+    "gate": "GATE",
+    "sector": "SECTOR 01 / 12×8",
+    "base": "BASE",
+    "mapLabel": "12 by 8 grid. Click or tap a grass tile to build a tower. Use arrow keys and Enter for keyboard controls.",
+    "attackTitle": "Zombie attack",
+    "enemyNormal": "Regular",
+    "normalDesc": "Balanced",
+    "enemyFast": "Runner",
+    "fastDesc": "Fast",
+    "enemyTank": "Tank",
+    "tankDesc": "Tough",
+    "inspectTitle": "Tower inspection",
+    "buildTitle": "Build defenses",
+    "pistolCard": "1. Pistol Gunner",
+    "pistolDesc": "Fast • single target",
+    "sniperCard": "2. Sniper",
+    "sniperDesc": "Long range • high damage",
+    "fireCard": "3. Fire Trap",
+    "fireDesc": "Short range • area damage",
+    "restart": "↻ RESTART",
+    "controlsHelp": "1 / 2 / 3 select tower · Space start / pause · Esc cancel",
+    "bossHelp": "10 waves · Boss on wave 10",
+    "languageTitle": "Choose language",
+    "soundTitle": "Toggle sound effects",
+    "soundOn": "♫ SOUND ON",
+    "soundOff": "♫ SOUND OFF",
+    "pistol": "Pistol Gunner",
+    "sniper": "Sniper",
+    "fire": "Fire Trap",
+    "readyMessage": "Select a tower, then click or tap a grass tile.",
+    "chooseMessage": "Click or tap a grass tile to build {tower}.",
+    "inspectMessage": "Tower selected. Use Upgrade or Sell.",
+    "roadMessage": "You cannot build on the zombie path.",
+    "coinsMessage": "Not enough coins for {tower}.",
+    "builtMessage": "{tower} built.",
+    "upgradedMessage": "Tower upgraded to level {level}.",
+    "soldMessage": "Tower sold: +{coins} coins.",
+    "bossWarning": "WARNING! The zombie boss is approaching!",
+    "waveStarted": "Wave {wave} started. Defend the base!",
+    "victoryMessage": "Victory!",
+    "defeatMessage": "Game over.",
+    "pausedMessage": "Game paused.",
+    "resumedMessage": "Battle resumed.",
+    "breachMessage": "A zombie breached the base!",
+    "waveDone": "Wave {wave} cleared! Bonus +{bonus} coins.",
+    "winTitle": "BASE SAVED!",
+    "loseTitle": "BASE LOST",
+    "winText": "All 10 waves defeated. Lives remaining: {lives}/20.",
+    "loseText": "The defense fell on wave {wave}. Try a different tower strategy.",
+    "playAgain": "PLAY AGAIN",
+    "pausedTitle": "PAUSED",
+    "pausedText": "The battle is temporarily paused.",
+    "resumeOverlay": "RESUME",
+    "restartConfirm": "Restart the game? All progress will be lost.",
+    "running": "WAVE ACTIVE",
+    "finished": "FINISHED",
+    "startWave": "▶ START WAVE {wave}",
+    "resume": "▶ RESUME",
+    "pause": "Ⅱ PAUSE",
+    "won": "VICTORY",
+    "lost": "DEFEAT",
+    "alert": "ALERT",
+    "ready": "READY",
+    "enemyCount": "{count} enemies",
+    "gameFinished": "Game finished",
+    "nextWave": "Wave {wave}",
+    "waveInfo": "Wave {wave} · {spawned}/{total} zombies spawned.",
+    "bossDetected": "Zombie boss detected!",
+    "guardSectors": "Defend every sector.",
+    "reached": "Waves reached: {wave}",
+    "upcoming": "Next: {normal} regular, {fast} runners, {tank} tanks{boss}.",
+    "bossExtra": " + boss",
+    "towerStats": "Damage {damage} · Range {range} tiles\nInterval {rate} sec",
+    "areaStats": " · Area {area} tiles",
+    "level": "Lv {level}",
+    "maxLevel": "MAX LEVEL",
+    "upgrade": "↑ UPGRADE · {cost} COINS",
+    "sell": "SELL · +{coins} COINS",
+    "noTower": "No tower selected",
+    "buildHint": "Click grass to build.",
+    "selectHint": "Choose a tower below, or select an existing tower."
+  }
+};
+const LANGUAGE_KEY='dead-signal-language';
+let language='id';
+try{const saved=localStorage.getItem(LANGUAGE_KEY);if(saved==='id'||saved==='en')language=saved}catch(e){}
+function tr(key,params={}){
+  const value=TEXT[language][key]??TEXT.id[key]??key;
+  return value.replace(/\{(\w+)\}/g,(_,name)=>String(params[name]??''));
+}
+function towerName(type){return tr(type)}
+function refreshMessage(){
+  const params={...message.params};
+  if(params.tower)params.tower=towerName(params.tower);
+  $('status').textContent=tr(message.key,params);
+}
+function refreshSound(){
+  $('sound').textContent=tr(soundOn?'soundOn':'soundOff');
+  $('sound').title=tr('soundTitle');$('sound').setAttribute('aria-pressed',soundOn);
+}
+function setLanguage(next,persist=true){
+  if(next!=='id'&&next!=='en')return;
+  language=next;document.documentElement.lang=next;
+  $('language').value=next;$('language').title=tr('languageTitle');
+  for(const el of document.querySelectorAll('[data-i18n]'))el.textContent=tr(el.dataset.i18n);
+  for(const el of document.querySelectorAll('[data-i18n-label]'))el.setAttribute('aria-label',tr(el.dataset.i18nLabel));
+  refreshSound();refreshMessage();updateUI();
+  if(persist)try{localStorage.setItem(LANGUAGE_KEY,next)}catch(e){}
+}
 function rect(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
 function rnd(seed){let s=seed>>>0;return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
 function drawTree(c,x,y,rng){rect(c,x-2,y+5,5,10,'#18231a');rect(c,x-1,y+7,2,7,'#3e4930');rect(c,x-9,y-3,19,11,'#0f1e18');rect(c,x-7,y-8,15,15,'#182c20');rect(c,x-4,y-12,9,16,'#203b27');rect(c,x-3,y-10,6,3,'#355037');rect(c,x-8,y,5,3,'#294431');rect(c,x+3,y-5,5,3,'#294431');rect(c,x+6,y+3,3,3,'#14251d')}
@@ -237,11 +455,11 @@ function initIcons(){
 }
 function stats(t){let f=1+.68*(t.level-1);return {...TOWERS[t.type],damage:Math.round(TOWERS[t.type].damage*f),range:TOWERS[t.type].range+.18*(t.level-1),rate:TOWERS[t.type].rate/(1+.12*(t.level-1))}}
 function upgradeCost(t){return Math.round(TOWERS[t.type].cost*(t.level===1?.8:1.2)/5)*5}
-function setMessage(s){message=s;$('status').textContent=s}
+function setMessage(key,params={}){message={key,params};refreshMessage()}
 function reset(){
   coins=150;lives=20;wave=0;active=false;paused=false;result=null;selected='pistol';inspected=null;hover=null;
   towers=[];zombies=[];bullets=[];particles=[];bursts=[];queue=[];spawnTimer=0;total=0;spawned=0;killed=0;gameTime=0;
-  $('overlay').hidden=true;setMessage('Pilih tower, lalu klik atau tap rumput.');updateUI();
+  $('overlay').hidden=true;setMessage('readyMessage');updateUI();
 }
 function beep(freq=440,ms=70,vol=.028,type='square'){
   if(!soundOn||!audio||audio.state!=='running')return;
@@ -251,22 +469,22 @@ function beep(freq=440,ms=70,vol=.028,type='square'){
 }
 function initAudio(){if(!soundOn)return;try{if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=new AC()}if(audio.state==='suspended')audio.resume().catch(()=>{})}catch(e){}}
 function towerAt(x,y){return towers.find(t=>t.x===x&&t.y===y)}
-function choose(type){if(result)return;selected=type;inspected=null;setMessage('Klik atau tap tile rumput untuk membangun '+TOWERS[type].name+'.');updateUI()}
+function choose(type){if(result)return;selected=type;inspected=null;setMessage('chooseMessage',{tower:type});updateUI()}
 function place(x,y){
   if(result||paused||x<0||y<0||x>=COLS||y>=ROWS)return;
-  const existing=towerAt(x,y);if(existing){inspected=existing;selected=null;setMessage('Tower dipilih. Gunakan Upgrade atau Jual.');updateUI();return}
+  const existing=towerAt(x,y);if(existing){inspected=existing;selected=null;setMessage('inspectMessage');updateUI();return}
   if(!selected){inspected=null;updateUI();return}
-  if(paths.has(x+','+y)){setMessage('Tidak bisa membangun di jalur zombie.');return}
-  const cfg=TOWERS[selected];if(coins<cfg.cost){setMessage('Koin tidak cukup untuk '+cfg.name+'.');return}
+  if(paths.has(x+','+y)){setMessage('roadMessage');return}
+  const cfg=TOWERS[selected];if(coins<cfg.cost){setMessage('coinsMessage',{tower:selected});return}
   coins-=cfg.cost;towers.push({x,y,cx:x*TILE+16,cy:y*TILE+16,type:selected,level:1,spent:cfg.cost,cool:0,angle:0,flash:0});
-  beep(520,90,.035);setMessage(cfg.name+' dibangun.');updateUI();
+  beep(520,90,.035);setMessage('builtMessage',{tower:selected});updateUI();
 }
 function upgrade(){
   let t=inspected;if(!t||t.level>=3||result||paused)return;
-  let cost=upgradeCost(t);if(coins<cost)return;coins-=cost;t.spent+=cost;t.level++;beep(760,100,.04);setMessage('Tower ditingkatkan ke level '+t.level+'.');updateUI()
+  let cost=upgradeCost(t);if(coins<cost)return;coins-=cost;t.spent+=cost;t.level++;beep(760,100,.04);setMessage('upgradedMessage',{level:t.level});updateUI()
 }
 function sell(){
-  let t=inspected;if(!t||result||paused)return;let back=Math.floor(t.spent*.65);coins+=back;towers=towers.filter(a=>a!==t);inspected=null;beep(350,100,.035);setMessage('Tower dijual: +'+back+' koin.');updateUI()
+  let t=inspected;if(!t||result||paused)return;let back=Math.floor(t.spent*.65);coins+=back;towers=towers.filter(a=>a!==t);inspected=null;beep(350,100,.035);setMessage('soldMessage',{coins:back});updateUI()
 }
 function waveQueue(w){
   let a=[];const r=rnd(105+w*197),cfg=WAVES[w-1];
@@ -277,7 +495,7 @@ function waveQueue(w){
 }
 function startWave(){
   if(active||result||paused||wave>=WAVES.length)return;initAudio();wave++;queue=waveQueue(wave);total=queue.length;spawned=0;killed=0;active=true;spawnTimer=.25;
-  setMessage(wave===10?'AWAS! Boss zombie mendekat!':'Wave '+wave+' dimulai. Pertahankan markas!');beep(220,150,.045,'triangle');updateUI();
+  setMessage(wave===10?'bossWarning':'waveStarted',{wave});beep(220,150,.045,'triangle');updateUI();
 }
 function spawn(type){
   const z=ZOMBIES[type],cfg=WAVES[wave-1],hp=Math.round(z.hp*cfg.hp);
@@ -295,14 +513,11 @@ function hit(z,damage){
 }
 function finish(win){
   result=win?'win':'lose';active=false;paused=false;queue=[];$('overlay').hidden=false;
-  $('overlayTitle').textContent=win?'MARKAS SELAMAT!':'MARKAS JATUH';
-  $('overlayText').textContent=win?'Semua 10 wave dikalahkan. Nyawa tersisa: '+lives+'/20.':'Pertahanan gagal di wave '+wave+'. Coba strategi tower yang berbeda.';
-  $('overlayAction').textContent='MAIN LAGI';setMessage(win?'Kemenangan!':'Game over.');beep(win?660:100,400,.05,'triangle');updateUI()
+  setMessage(win?'victoryMessage':'defeatMessage');beep(win?660:100,400,.05,'triangle');updateUI()
 }
 function togglePause(){
   if(result||!active)return;paused=!paused;$('overlay').hidden=!paused;
-  if(paused){$('overlayTitle').textContent='DIJEDA';$('overlayText').textContent='Pertempuran dihentikan sementara.';$('overlayAction').textContent='LANJUTKAN'}
-  setMessage(paused?'Game dijeda.':'Pertempuran dilanjutkan.');updateUI()
+  setMessage(paused?'pausedMessage':'resumedMessage');updateUI()
 }
 function tick(dt){
   gameTime+=dt;
@@ -311,7 +526,7 @@ function tick(dt){
     for(const z of zombies){
       if(z.dead)continue;z.flash=Math.max(0,z.flash-dt);let distance=z.speed*dt;
       while(distance>0&&!z.dead){
-        let target=waypoints[z.index];if(!target){z.dead=true;lives=Math.max(0,lives-1);beep(90,140,.045);setMessage('Zombie menembus markas!');updateUI();if(lives<=0){finish(false);return}break}
+        let target=waypoints[z.index];if(!target){z.dead=true;lives=Math.max(0,lives-1);beep(90,140,.045);setMessage('breachMessage');updateUI();if(lives<=0){finish(false);return}break}
         let dx=target.x-z.x,dy=target.y-z.y,d=Math.hypot(dx,dy);if(dx!==0)z.dir=Math.sign(dx);
         let move=Math.min(d,distance);if(d>0){z.x+=dx/d*move;z.y+=dy/d*move;z.progress+=move;distance-=move}
         if(d<=move+.0001){z.x=target.x;z.y=target.y;z.index++}
@@ -337,33 +552,48 @@ function tick(dt){
     bullets=bullets.filter(b=>!b.done);zombies=zombies.filter(z=>!z.dead);
     if(!queue.length&&!zombies.length){
       active=false;bullets=[];const bonus=20+wave*4;coins+=bonus;
-      if(wave===10)finish(true);else{setMessage('Wave '+wave+' selesai! Bonus +'+bonus+' koin.');beep(530,130,.04,'triangle');updateUI()}
+      if(wave===10)finish(true);else{setMessage('waveDone',{wave,bonus});beep(530,130,.04,'triangle');updateUI()}
     }
   }
   for(const p of particles){p.life-=dt;p.x+=p.dx*dt;p.y+=p.dy*dt}particles=particles.filter(p=>p.life>0);
   for(const b of bursts)b.life-=dt;bursts=bursts.filter(b=>b.life>0);
 }
+function describeTower(s,precision=false){
+  return tr('towerStats',{damage:s.damage,range:precision?s.range.toFixed(1):s.range,rate:precision?s.rate.toFixed(2):s.rate})
+    +(s.aoe?tr('areaStats',{area:s.aoe}):'');
+}
+function refreshOverlay(){
+  if(result){
+    $('overlayTitle').textContent=tr(result==='win'?'winTitle':'loseTitle');
+    $('overlayText').textContent=tr(result==='win'?'winText':'loseText',{wave,lives});
+    $('overlayAction').textContent=tr('playAgain');
+  }else if(paused){
+    $('overlayTitle').textContent=tr('pausedTitle');$('overlayText').textContent=tr('pausedText');
+    $('overlayAction').textContent=tr('resumeOverlay');
+  }
+}
 function updateUI(){
   $('coins').textContent=coins;$('lives').textContent=lives;$('wave').textContent=wave+'/10';
-  $('start').textContent=active?'WAVE BERJALAN':result?'SELESAI':'▶ MULAI WAVE '+Math.min(10,wave+1);
-  $('start').disabled=active||!!result||paused;$('pause').disabled=!active||!!result;$('pause').textContent=paused?'▶ LANJUT':'Ⅱ PAUSE';
-  $('waveState').textContent=result?(result==='win'?'MENANG':'KALAH'):paused?'DIJEDA':active?'WASPADA':'SIAP';
-  $('remaining').textContent=active?(queue.length+zombies.filter(z=>!z.dead).length)+' musuh':result?'Game selesai':'Wave '+Math.min(10,wave+1);
+  $('start').textContent=tr(active?'running':result?'finished':'startWave',{wave:Math.min(10,wave+1)});
+  $('start').disabled=active||!!result||paused;$('pause').disabled=!active||!!result;$('pause').textContent=tr(paused?'resume':'pause');
+  $('waveState').textContent=tr(result?(result==='win'?'won':'lost'):paused?'pausedTitle':active?'alert':'ready');
+  $('remaining').textContent=active?tr('enemyCount',{count:queue.length+zombies.filter(z=>!z.dead).length}):tr(result?'gameFinished':'nextWave',{wave:Math.min(10,wave+1)});
   $('progress').style.width=total?100*(total-(queue.length+zombies.filter(z=>!z.dead).length))/total+'%':'0%';
   let upcoming=WAVES[Math.min(wave,9)];
-  $('nextInfo').textContent=active?'Wave '+wave+' · '+spawned+'/'+total+' zombie muncul. '+(wave===10?'Boss zombie terdeteksi!':'Jaga semua sektor.') : result?'Total wave tercapai: '+wave:'Berikutnya: '+upcoming.n+' biasa, '+upcoming.f+' cepat, '+upcoming.t+' tank'+(upcoming.b?' + boss':'')+'.';
+  $('nextInfo').textContent=active?tr('waveInfo',{wave,spawned,total})+' '+tr(wave===10?'bossDetected':'guardSectors'):result?tr('reached',{wave}):tr('upcoming',{normal:upcoming.n,fast:upcoming.f,tank:upcoming.t,boss:upcoming.b?tr('bossExtra'):''});
   for(const el of document.querySelectorAll('[data-tower]')){let sel=el.dataset.tower===selected;el.classList.toggle('active',sel);el.setAttribute('aria-pressed',sel);el.disabled=!!result}
   $('upgrade').hidden=!inspected;$('sell').hidden=!inspected;
   if(inspected){
     let t=inspected,s=stats(t),cost=upgradeCost(t);
-    $('selectionTitle').textContent=s.name+' · Lv '+t.level;
-    $('selectionInfo').textContent='Damage '+s.damage+' · Jarak '+s.range.toFixed(1)+' tile\nInterval '+s.rate.toFixed(2)+' dtk'+(s.aoe?' · Area '+s.aoe+' tile':'');
-    $('upgrade').textContent=t.level>=3?'LEVEL MAKSIMAL':'↑ UPGRADE · '+cost+' KOIN';$('upgrade').disabled=t.level>=3||coins<cost||paused||!!result;
-    $('sell').textContent='JUAL · +'+Math.floor(t.spent*.65)+' KOIN';$('sell').disabled=paused||!!result;
+    $('selectionTitle').textContent=towerName(t.type)+' · '+tr('level',{level:t.level});
+    $('selectionInfo').textContent=describeTower(s,true);
+    $('upgrade').textContent=tr(t.level>=3?'maxLevel':'upgrade',{cost});$('upgrade').disabled=t.level>=3||coins<cost||paused||!!result;
+    $('sell').textContent=tr('sell',{coins:Math.floor(t.spent*.65)});$('sell').disabled=paused||!!result;
   }else{
-    let s=TOWERS[selected];$('selectionTitle').textContent=s?s.name:'Tidak ada tower dipilih';
-    $('selectionInfo').textContent=s?'Damage '+s.damage+' · Jarak '+s.range+' tile\nInterval '+s.rate+' dtk'+(s.aoe?' · Area '+s.aoe+' tile':'')+'\nKlik rumput untuk membangun.':'Pilih tower di panel bawah, atau klik tower yang sudah terpasang.';
+    let s=TOWERS[selected];$('selectionTitle').textContent=s?towerName(selected):tr('noTower');
+    $('selectionInfo').textContent=s?describeTower(s)+'\n'+tr('buildHint'):tr('selectHint');
   }
+  refreshOverlay();
 }
 function render(){
   ctx.drawImage(terrain,0,0);
@@ -400,12 +630,13 @@ canvas.addEventListener('keydown',e=>{
 });
 for(const el of document.querySelectorAll('[data-tower]'))el.addEventListener('click',()=>{initAudio();choose(el.dataset.tower)});
 $('start').onclick=startWave;$('pause').onclick=togglePause;$('upgrade').onclick=upgrade;$('sell').onclick=sell;
-$('restart').onclick=()=>{if(wave===0&&towers.length===0||result||confirm('Mulai ulang permainan? Semua kemajuan akan hilang.'))reset()};
+$('restart').onclick=()=>{if(wave===0&&towers.length===0||result||confirm(tr('restartConfirm')))reset()};
 $('overlayAction').onclick=()=>result?reset():togglePause();
-$('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent='♫ SUARA '+(soundOn?'ON':'OFF');$('sound').setAttribute('aria-pressed',soundOn);if(soundOn){initAudio();beep(550,80,.035)}};
-document.addEventListener('keydown',e=>{if(e.repeat||['BUTTON','INPUT'].includes(e.target.tagName))return;const key=e.key;if(key==='1')choose('pistol');else if(key==='2')choose('sniper');else if(key==='3')choose('fire');else if(key==='Escape'){selected=null;inspected=null;updateUI()}else if(key===' '){e.preventDefault();active?togglePause():startWave()}});
+$('sound').onclick=()=>{soundOn=!soundOn;refreshSound();if(soundOn){initAudio();beep(550,80,.035)}};
+$('language').addEventListener('change',e=>setLanguage(e.target.value));
+document.addEventListener('keydown',e=>{if(e.repeat||['BUTTON','INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;const key=e.key;if(key==='1')choose('pistol');else if(key==='2')choose('sniper');else if(key==='3')choose('fire');else if(key==='Escape'){selected=null;inspected=null;updateUI()}else if(key===' '){e.preventDefault();active?togglePause():startWave()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&active&&!paused&&!result)togglePause()});
-makeTerrain();initIcons();reset();requestAnimationFrame(frame);
+makeTerrain();initIcons();reset();setLanguage(language,false);requestAnimationFrame(frame);
 </script>
 </body>
 </html>
