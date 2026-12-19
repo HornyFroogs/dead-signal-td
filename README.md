@@ -1,88 +1,110 @@
-# DEAD SIGNAL — Zombie Tower Defense
+# DEAD SIGNAL 2.0 — Zombie Tower Defense
 
-**The last line of defense begins at nightfall.**
+**Survive the night. Protect the base.**
 
-An original retro-inspired zombie tower defense game built entirely with HTML, CSS, and vanilla JavaScript. Defend your base against ten escalating waves of undead enemies using strategically placed towers, upgrades, and careful resource management.
+A retro pixel-art tower defense game featuring seven upgradeable towers, eight zombie types, an animated main menu, two game modes, three difficulty levels, and a bilingual voice announcer. Written entirely in a single `index.html` file using HTML, CSS, and vanilla JavaScript.
 
-## 🎮 [Play the game](https://hornyfroogs.github.io/dead-signal-td/)
+## 🎮 [Play DEAD SIGNAL 2.0](https://hornyfroogs.github.io/dead-signal-td/)
 
-Playable directly in a web browser — no installation, build tools, or external dependencies required.
+Play directly in your browser. No installation, game engine, external image assets, or build tools are required.
 
-## Features
+## What's new in 2.0
 
-- **Retro pixel art:** Procedurally drawn Canvas sprites, dark grasslands, and a winding dirt road.
-- **12 × 8 battlefield:** Build towers on empty grass tiles while zombies follow a fixed path.
-- **Three tower types:** Pistol Gunner, Sniper, and Fire Trap.
-- **Ten waves:** Increasing enemy counts and health, plus a powerful boss in the final wave.
-- **Resource management:** Earn coins from defeated zombies and wave bonuses; upgrade or sell towers.
-- **Audio and visual effects:** Animated zombies, visible projectiles, pixel particles, fire bursts, and optional retro sound effects.
-- **Responsive controls:** Mouse, keyboard, and touch support.
-- **Language switcher:** Indonesian and English, with a saved preference and instant switching during gameplay.
+- **Animated main menu** — a live pixel-art battlefield preview and game setup.
+- **Campaign and Endless modes** — finish ten waves in Campaign or survive indefinitely in Endless. A boss attacks every five Endless waves.
+- **Easy, Normal, and Hard** — difficulty changes the starting resources, base lives, enemy health, movement, spawn frequency, and kill rewards.
+- **Seven tower types** — Pistol Gunner, Sniper, Fire Trap, Minigun, Frost Tower, Tesla Tower, and Mortar.
+- **Four new special zombies** — Armored, Toxic, Regenerator, and Splitter, in addition to Regular, Runner, Tank, and Boss.
+- **1×, 2×, and 3× game speed controls** — change speed without restarting your game.
+- **Bilingual voice announcer** — spoken alerts for incoming waves, bosses, base breaches, wave completion, victory, and defeat.
+- **Responsive mobile interface** — compact tower cards, tap controls, build/inspection feedback, and touch-friendly buttons.
+- **Language selector** — English or Indonesian, with a preference saved locally.
+- **Endless records** — best completed wave stored locally per difficulty.
 
 ## How to play
 
-1. Start with **150 coins** and **20 base lives**.
-2. Select a tower from the bottom panel.
-3. Click or tap an empty grass tile to build it. Towers cannot be placed on the zombie path.
-4. Press **Start Wave** (Mulai Wave in Indonesian) to begin the next attack.
-5. Defeat zombies to earn more coins. Select an existing tower to upgrade or sell it.
-6. Survive all ten waves to win. Every zombie that reaches the base costs one life.
+1. Choose **Campaign** or **Endless**, then select a difficulty and start the game.
+2. Select a tower card and click or tap a grass tile to build it. The dirt road is reserved for zombies.
+3. Start a wave and earn coins by defeating enemies and clearing waves.
+4. Select a placed tower to inspect, upgrade, or sell it.
+5. Keep your base alive. Each zombie that reaches the base removes one life.
+6. In Campaign, survive ten waves to win. In Endless, continue until the base falls and try to beat your personal record.
+
+### Difficulty
+
+| Difficulty | Starting coins | Base lives | Challenge |
+| --- | ---: | ---: | --- |
+| Easy | 220 | 25 | Weaker and slower enemies, more generous rewards |
+| Normal | 190 | 20 | Balanced progression |
+| Hard | 160 | 15 | Tougher, faster, denser waves and fewer coins per kill |
 
 ### Towers
 
-| Tower | Cost | Role | Base damage | Range |
-| --- | ---: | --- | ---: | ---: |
-| Pistol Gunner | 50 coins | Fast, single-target attacks | 13 | 2.35 tiles |
-| Sniper | 110 coins | Long-range, high-damage shots | 80 | 4 tiles |
-| Fire Trap | 80 coins | Short-range area damage | 20 | 1.75 tiles |
+| Tower | Cost | Base damage | Range | Special role |
+| --- | ---: | ---: | ---: | --- |
+| Pistol Gunner | 50 | 13 | 2.35 tiles | Reliable single-target attacks |
+| Sniper | 110 | 80 | 4 tiles | Long-range, high-damage shots |
+| Fire Trap | 80 | 20 | 1.75 tiles | Short-range splash damage |
+| Minigun | 145 | 10 | 2.55 tiles | Extremely rapid fire |
+| Frost Tower | 100 | 12 | 2.5 tiles | Temporarily slows zombies |
+| Tesla Tower | 160 | 40 | 2.95 tiles | Chains lightning across up to three enemies |
+| Mortar | 150 | 65 | 4.55 tiles | Wide-area explosive damage |
 
-Towers can be upgraded to level 3. Selling a tower returns 65% of the coins invested, rounded down.
+Upgrade any tower to level 3. Selling a tower returns 65% of its total invested coins, rounded down.
 
-### Enemies
+### Zombies
 
-| Enemy | Characteristics |
+| Enemy | Ability |
 | --- | --- |
-| Regular | Balanced speed and health |
-| Runner | High movement speed, low health |
-| Tank | Slow movement, high health |
-| Boss | Very high health; appears in wave 10 |
+| Regular | Balanced health and speed |
+| Runner | Fast movement with low health |
+| Tank | High health and slow movement |
+| Armored | Resistant to pistol, sniper, and minigun bullets |
+| Toxic | Temporarily disables nearby towers; towers gain a short resistance window |
+| Regenerator | Recovers health after a short period without taking damage |
+| Splitter | Spawns two smaller, faster splitlings when defeated |
+| Boss | Very high health; final Campaign wave and every fifth Endless wave |
 
-### Controls
+## Controls
 
 | Action | Desktop | Mobile |
 | --- | --- | --- |
-| Select tower | Click a tower card or press `1`, `2`, or `3` | Tap a tower card |
-| Build tower | Click an empty grass tile | Tap an empty grass tile |
+| Select tower | Click a tower or press `1`–`7` | Tap a tower card |
+| Build tower | Click a grass tile | Tap a grass tile |
 | Inspect tower | Click an existing tower | Tap an existing tower |
-| Upgrade / sell | Click the relevant button | Tap the relevant button |
-| Start / pause | Click the button or press Space | Tap the button |
-| Cancel selection | Press Esc | Select another tower |
+| Upgrade / sell | Click relevant button | Tap relevant button |
+| Start / pause | Click button or press Space | Tap button |
+| Change speed | Click 1×, 2×, or 3× | Tap speed button |
+| Change language or audio | Header controls | Header controls |
+| Cancel tower selection | Esc | Select another tower |
 
-Use the sound button to enable or disable audio. Use the language selector in the header to switch between Indonesian and English at any time. Your preference is saved in the browser.
+The audio controls separately toggle retro sound effects and the voice announcer. Speech uses the browser's Web Speech API and depends on the available device voices; when a suitable speech voice is unavailable, audio signals provide fallback feedback. Some browsers require a tap before playing sound.
 
 ## Run locally
-
-Clone the repository:
 
 ```bash
 git clone https://github.com/HornyFroogs/dead-signal-td.git
 cd dead-signal-td
 ```
 
-Open `index.html` in a modern browser. No server, package manager, or additional download is required.
+Open `index.html` in a modern browser. Everything needed for gameplay is contained in that file.
 
-## Tech stack
+## Tech stack & customization
 
-- HTML5 and CSS3
-- Canvas 2D API for pixel art, rendering, and effects
-- Vanilla JavaScript with `requestAnimationFrame` and delta-time updates
-- Web Audio API for sound effects
-- GitHub Pages for hosting
+- **Canvas 2D** — original procedural pixel-art sprites, effects, terrain, and menu animation.
+- **Vanilla JavaScript** — delta-time simulation, projectile combat, wave progression, and tower abilities.
+- **CSS responsive layout** — desktop and touch-friendly mobile controls.
+- **Web Audio API** — synthesized sound effects.
+- **Web Speech API** — optional Indonesian and English announcements.
+- **Local Storage** — language/audio preferences and endless records.
+- **GitHub Pages** — static game hosting.
 
-## Customize
+Tune the `TOWERS`, `ZOMBIES`, `WAVES`, `DIFFICULTY`, and `ROUTE` configuration objects near the top of the script. The `TEXT` dictionaries contain the localized interface and announcements.
 
-The game lives in a single `index.html` file. Adjust the `TOWERS`, `ZOMBIES`, `WAVES`, and `ROUTE` constants near the top of the script to change statistics, difficulty progression, or the map path.
+## Testing
+
+The game logic has been simulation-tested across all ten Campaign waves on Easy, Normal, and Hard, plus twelve Endless waves. The special enemy and tower effects, language switching, upgrades, selling, and pause/speed settings have also been tested. Real-device speech and touchscreen behavior may vary by browser.
 
 ---
 
-**Survive the night. Protect the base.**
+**DEAD SIGNAL 2.0** — an original standalone browser game.
