@@ -10,6 +10,8 @@ Play directly in your browser. No installation, game engine, external image asse
 
 ## What's new in 2.0
 
+- **Original 40×40 pixel-art asset pack** — seven tower sprites with idle/attack frames and nine zombie sprites (including Splitling) with two-frame walking animation. Embedded procedural artwork is used throughout the battlefield, menu and tower/enemy icons. [Explore or download the Asset Lab sprite atlas](https://hornyfroogs.github.io/dead-signal-td/asset-lab.html).
+
 - **Animated main menu** — a live pixel-art battlefield preview and game setup.
 - **Campaign and Endless modes** — finish ten waves in Campaign or survive indefinitely in Endless. A boss attacks every five Endless waves.
 - **Easy, Normal, and Hard** — difficulty changes the starting resources, base lives, enemy health, movement, spawn frequency, and kill rewards.
@@ -91,7 +93,7 @@ Open `index.html` in a modern browser. Everything needed for gameplay is contain
 
 ## Tech stack & customization
 
-- **Canvas 2D** — original procedural pixel-art sprites, effects, terrain, and menu animation.
+- **Canvas 2D** — cached, original code-drawn 40×40 sprites, effects, terrain, and menu animation; a 2× backing canvas preserves detail while keeping gameplay coordinates unchanged.
 - **Vanilla JavaScript** — delta-time simulation, projectile combat, wave progression, and tower abilities.
 - **CSS responsive layout** — desktop and touch-friendly mobile controls.
 - **Web Audio API** — synthesized sound effects and procedural zombie vocals.
