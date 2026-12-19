@@ -2,7 +2,7 @@
 
 **Survive the night. Protect the base.**
 
-A retro pixel-art tower defense game featuring seven upgradeable towers, eight zombie types, an animated main menu, two game modes, three difficulty levels, and a bilingual voice announcer. Written entirely in a single `index.html` file using HTML, CSS, and vanilla JavaScript.
+A retro pixel-art tower defense game featuring seven upgradeable towers, eight zombie types, an animated main menu, two game modes, three difficulty levels, and procedural zombie vocal effects. Written entirely in a single `index.html` file using HTML, CSS, and vanilla JavaScript.
 
 ## 🎮 [Play DEAD SIGNAL 2.0](https://hornyfroogs.github.io/dead-signal-td/)
 
@@ -16,7 +16,7 @@ Play directly in your browser. No installation, game engine, external image asse
 - **Seven tower types** — Pistol Gunner, Sniper, Fire Trap, Minigun, Frost Tower, Tesla Tower, and Mortar.
 - **Four new special zombies** — Armored, Toxic, Regenerator, and Splitter, in addition to Regular, Runner, Tank, and Boss.
 - **1×, 2×, and 3× game speed controls** — change speed without restarting your game.
-- **Bilingual voice announcer** — spoken alerts for incoming waves, bosses, base breaches, wave completion, victory, and defeat.
+- **Zombie voices** — distinct growls, moans, death sounds, and deep boss roars, synthesized in the browser. No spoken narration.
 - **Responsive mobile interface** — compact tower cards, tap controls, build/inspection feedback, and touch-friendly buttons.
 - **Language selector** — English or Indonesian, with a preference saved locally.
 - **Endless records** — best completed wave stored locally per difficulty.
@@ -78,7 +78,7 @@ Upgrade any tower to level 3. Selling a tower returns 65% of its total invested 
 | Change language or audio | Header controls | Header controls |
 | Cancel tower selection | Esc | Select another tower |
 
-The audio controls separately toggle retro sound effects and the voice announcer. Speech uses the browser's Web Speech API and depends on the available device voices; when a suitable speech voice is unavailable, audio signals provide fallback feedback. Some browsers require a tap before playing sound.
+The audio controls separately toggle retro sound effects and zombie vocal effects. Zombie sounds are generated locally using the Web Audio API, with no external audio recordings or speech synthesis. Ambient moans and death sounds are rate-limited to avoid overwhelming the player, and boss roars have priority. Some browsers require a tap before playing sound.
 
 ## Run locally
 
@@ -94,8 +94,7 @@ Open `index.html` in a modern browser. Everything needed for gameplay is contain
 - **Canvas 2D** — original procedural pixel-art sprites, effects, terrain, and menu animation.
 - **Vanilla JavaScript** — delta-time simulation, projectile combat, wave progression, and tower abilities.
 - **CSS responsive layout** — desktop and touch-friendly mobile controls.
-- **Web Audio API** — synthesized sound effects.
-- **Web Speech API** — optional Indonesian and English announcements.
+- **Web Audio API** — synthesized sound effects and procedural zombie vocals.
 - **Local Storage** — language/audio preferences and endless records.
 - **GitHub Pages** — static game hosting.
 
@@ -103,7 +102,7 @@ Tune the `TOWERS`, `ZOMBIES`, `WAVES`, `DIFFICULTY`, and `ROUTE` configuration o
 
 ## Testing
 
-The game logic has been simulation-tested across all ten Campaign waves on Easy, Normal, and Hard, plus twelve Endless waves. The special enemy and tower effects, language switching, upgrades, selling, and pause/speed settings have also been tested. Real-device speech and touchscreen behavior may vary by browser.
+The game logic has been simulation-tested across all ten Campaign waves on Easy, Normal, and Hard, plus twelve Endless waves. The special enemy and tower effects, language switching, upgrades, selling, and pause/speed settings have also been tested. Real-device audio playback and touchscreen behavior may vary by browser.
 
 ---
 
